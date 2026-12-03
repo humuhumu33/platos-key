@@ -84,7 +84,11 @@ Source: https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key. It is a bl
 
 **Phase 1. Replicate, judged by the kernel.** Sealed in `research/PLATO-P1-DESIGN.md` with `PlatoRules`: CounterFact facts, Qwen2.5-1.5B, SmolLM2-1.7B and Falcon3-1B-Base, all six directions, self-swap and three controls. A direction passes when self-swap is at least 30%, the rotation keeps at least 60% of self-swap, and every control stays at or below 3%; phase 1 is supported when 4 of 6 directions pass, and not interpreted when 3 or more fail on self-swap.
 
-**Phase 2. ATLAS hub and certified maps.**
+**Phase 2. ATLAS hub and certified maps.** How the verified Atlas (atlas-core, pinned at `2fb8764b`) and LexLean's certified compiler are used, and where each is a convention versus a test, is in `research/ATLAS-AND-LEXLEAN.md`. In short:
+
+- Import the Atlas's proved modules rather than retyping them, and use it to fix the hub's gauge (a verified convention).
+- Test its orientation against the proved decoy (the hypothesis).
+- Run the map as one certified production root, `applyMap : Bytes → Bytes`, compiled to Rust.
 
 - Each model gets one map into the hub space C (at most 256 dimensions, either one anchor model's principal components or a generalised Procrustes mean; seal one). The hub must keep at least 95% of the direct maps' transfer in every pair.
 - Maps become integer artifacts named by κ (rotation in fixed point, keys in int16). The integer map operator is proved once in LexLean, including that its accumulator cannot overflow and that composing two maps equals one map up to a stated rounding bound. A sealed random sample of applications is checked by the kernel; integer transfer must be at least 98% of float transfer.
