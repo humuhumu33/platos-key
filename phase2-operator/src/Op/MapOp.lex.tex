@@ -1,0 +1,213 @@
+\begin{lexlean}{MapOp}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\title{Natural number}
+\begin{semanticmodule}
+
+definition{
+  name: addI,
+  parameters: [x : Int, y : Int],
+  result: Int,
+  body: (prim subtract x (prim negate y : Int) : Int),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: eqI,
+  parameters: [x : Int, y : Int],
+  result: Bool,
+  body: ((not (prim less_than x y : Bool)) && (not (prim less_than y x : Bool))),
+  axioms: [propext],
+  executable: true
+}
+
+definition{
+  name: leI,
+  parameters: [x : Int, y : Int],
+  result: Bool,
+  body: (not (prim less_than y x : Bool)),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: u8i,
+  parameters: [b : Bytes, i : Nat],
+  result: Int,
+  body: (match (prim index b i : (Option UInt8))
+    | Option.none => (0 : Int)
+    | Option.some p => (prim to_int p : Int)),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: u8n,
+  parameters: [b : Bytes, i : Nat],
+  result: Nat,
+  body: (match (prim index b i : (Option UInt8))
+    | Option.none => 0
+    | Option.some p => (prim to_nat p : Nat)),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: u32n,
+  parameters: [b : Bytes, i : Nat],
+  result: Nat,
+  body: ((((u8n b i) + (prim multiply 256 (u8n b (i + 1)) : Nat)) + (prim multiply 65536 (u8n b (i + 2)) : Nat)) + (prim multiply 16777216 (u8n b (i + 3)) : Nat)),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: u32i,
+  parameters: [b : Bytes, i : Nat],
+  result: Int,
+  body: (addI (addI (u8i b i) (prim multiply (256 : Int) (u8i b (i + 1)) : Int)) (addI (prim multiply (65536 : Int) (u8i b (i + 2)) : Int) (prim multiply (16777216 : Int) (u8i b (i + 3)) : Int))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: s32,
+  parameters: [b : Bytes, i : Nat],
+  result: Int,
+  body: (let v : Int := (u32i b i); (if (prim less_than v (2147483648 : Int) : Bool) then v else (prim subtract v (4294967296 : Int) : Int))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: s16,
+  parameters: [b : Bytes, i : Nat],
+  result: Int,
+  body: (let v : Int := (addI (u8i b i) (prim multiply (256 : Int) (u8i b (i + 1)) : Int)); (if (prim less_than v (32768 : Int) : Bool) then v else (prim subtract v (65536 : Int) : Int))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: indices64,
+  parameters: [],
+  result: (List Nat),
+  body: (cons 0 (cons 1 (cons 2 (cons 3 (cons 4 (cons 5 (cons 6 (cons 7 (cons 8 (cons 9 (cons 10 (cons 11 (cons 12 (cons 13 (cons 14 (cons 15 (cons 16 (cons 17 (cons 18 (cons 19 (cons 20 (cons 21 (cons 22 (cons 23 (cons 24 (cons 25 (cons 26 (cons 27 (cons 28 (cons 29 (cons 30 (cons 31 (cons 32 (cons 33 (cons 34 (cons 35 (cons 36 (cons 37 (cons 38 (cons 39 (cons 40 (cons 41 (cons 42 (cons 43 (cons 44 (cons 45 (cons 46 (cons 47 (cons 48 (cons 49 (cons 50 (cons 51 (cons 52 (cons 53 (cons 54 (cons 55 (cons 56 (cons 57 (cons 58 (cons 59 (cons 60 (cons 61 (cons 62 (cons 63 (nil Nat))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: indices32,
+  parameters: [],
+  result: (List Nat),
+  body: (cons 0 (cons 1 (cons 2 (cons 3 (cons 4 (cons 5 (cons 6 (cons 7 (cons 8 (cons 9 (cons 10 (cons 11 (cons 12 (cons 13 (cons 14 (cons 15 (cons 16 (cons 17 (cons 18 (cons 19 (cons 20 (cons 21 (cons 22 (cons 23 (cons 24 (cons 25 (cons 26 (cons 27 (cons 28 (cons 29 (cons 30 (cons 31 (nil Nat))))))))))))))))))))))))))))))))),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: pow2,
+  parameters: [k : Int],
+  result: Int,
+  body: (first (prim list_fold (fun [k] (s : (Int * Int)) (i : Nat) => (if (prim less_than (second s) k : Bool) then ((prim multiply (2 : Int) (first s) : Int), (addI (second s) (1 : Int))) else s)) ((1 : Int), (0 : Int)) (indices64) : (Int * Int))),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: floorDiv,
+  parameters: [x : Int, dv : Int],
+  result: Int,
+  body: (if (prim less_than x (0 : Int) : Bool) then (prim negate (prim quotient (addI (prim negate x : Int) (prim subtract dv (1 : Int) : Int)) dv (0 : Int) : Int) : Int) else (prim quotient x dv (0 : Int) : Int)),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: rhe,
+  parameters: [x : Int, k : Int],
+  result: Int,
+  body: (if (leI k (0 : Int)) then x else (let dv : Int := (pow2 k); (let q : Int := (floorDiv x dv); (let r : Int := (prim subtract x (prim multiply q dv : Int) : Int); (let h : Int := (pow2 (prim subtract k (1 : Int) : Int)); (if (prim less_than h r : Bool) then (addI q (1 : Int)) else (if (eqI r h) then (if (eqI (prim remainder q (2 : Int) (0 : Int) : Int) (0 : Int)) then q else (addI q (1 : Int))) else q))))))),
+  axioms: [propext],
+  executable: true
+}
+
+definition{
+  name: clamp30,
+  parameters: [x : Int],
+  result: Int,
+  body: (if (prim less_than x (-1073741824 : Int) : Bool) then (-1073741824 : Int) else (if (prim less_than (1073741824 : Int) x : Bool) then (1073741824 : Int) else x)),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: toFixed,
+  parameters: [b : Bytes, o : Nat],
+  result: Int,
+  body: (let b0 : Int := (u8i b o); (let b1 : Int := (u8i b (o + 1)); (let b2 : Int := (u8i b (o + 2)); (let b3 : Int := (u8i b (o + 3)); (let e : Int := (addI (prim multiply (2 : Int) (prim remainder b3 (128 : Int) (0 : Int) : Int) : Int) (prim quotient b2 (128 : Int) (0 : Int) : Int)); (let m0 : Int := (addI (addI (prim multiply (65536 : Int) (prim remainder b2 (128 : Int) (0 : Int) : Int) : Int) (prim multiply (256 : Int) b1 : Int)) b0); (if (eqI e (255 : Int)) then (0 : Int) else (let mm : Int := (if (eqI e (0 : Int)) then m0 else (addI m0 (8388608 : Int))); (let k : Int := (prim subtract (if (eqI e (0 : Int)) then (1 : Int) else e) (142 : Int) : Int); (let mag : Int := (if (prim less_than (7 : Int) k : Bool) then (1073741824 : Int) else (if (leI (0 : Int) k) then (clamp30 (prim multiply mm (pow2 k) : Int)) else (if (prim less_than (25 : Int) (prim negate k : Int) : Bool) then (0 : Int) else (rhe mm (prim negate k : Int))))); (if (prim less_than (127 : Int) b3 : Bool) then (prim negate mag : Int) else mag))))))))))),
+  axioms: [propext],
+  executable: true
+}
+
+definition{
+  name: bitLen,
+  parameters: [a : Int],
+  result: Int,
+  body: (first (prim list_fold (fun [a] (s : (Int * Int)) (i : Nat) => (let nx : Int := (if (leI (pow2 (second s)) a) then (addI (second s) (1 : Int)) else (first s)); (nx, (addI (second s) (1 : Int))))) ((0 : Int), (0 : Int)) (indices32) : (Int * Int))),
+  axioms: [propext],
+  executable: true
+}
+
+definition{
+  name: toBits,
+  parameters: [y : Int],
+  result: Int,
+  body: (if (eqI y (0 : Int)) then (0 : Int) else (let a : Int := (if (prim less_than y (0 : Int) : Bool) then (prim negate y : Int) else y); (let n : Int := (bitLen a); (let big : Bool := (prim less_than (24 : Int) n : Bool); (let m1 : Int := (if big then (rhe a (prim subtract n (24 : Int) : Int)) else (prim multiply a (pow2 (prim subtract (24 : Int) n : Int)) : Int)); (let carry : Bool := (eqI m1 (16777216 : Int)); (let m : Int := (if carry then (8388608 : Int) else m1); (let ex : Int := (addI (addI n (118 : Int)) (if carry then (1 : Int) else (0 : Int))); (addI (addI (if (prim less_than y (0 : Int) : Bool) then (2147483648 : Int) else (0 : Int)) (prim multiply ex (8388608 : Int) : Int)) (prim subtract m (8388608 : Int) : Int)))))))))),
+  axioms: [propext],
+  executable: true
+}
+
+definition{
+  name: down,
+  parameters: [n : Nat],
+  result: (List Nat),
+  body: (match n
+    | Nat.zero => (nil Nat)
+    | Nat.succ r => (cons r (down r))),
+  recursive_argument: n,
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: dot,
+  parameters: [b : Bytes, rOff : Nat, kOff : Nat, muOff : Nat, din : Nat],
+  result: Int,
+  body: (prim list_fold (fun [b, kOff, muOff, rOff] (acc : Int) (i : Nat) => (addI acc (prim multiply (s16 b (rOff + (prim multiply 2 i : Nat))) (prim subtract (toFixed b (kOff + (prim multiply 4 i : Nat))) (s32 b (muOff + (prim multiply 4 i : Nat))) : Int) : Int))) (0 : Int) (down din) : Int),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: apply,
+  parameters: [b : Bytes],
+  result: (List Int),
+  body: (let din : Nat := (u32n b 0); (let dout : Nat := (u32n b 4); (let s : Int := (s32 b 8); (let muIn : Nat := 12; (let muOut : Nat := (12 + (prim multiply 4 din : Nat)); (let rOff : Nat := (muOut + (prim multiply 4 dout : Nat)); (let kOff : Nat := (rOff + (prim multiply 2 (prim multiply din dout : Nat) : Nat)); (prim list_fold (fun [b, din, kOff, muIn, muOut, rOff, s] (acc : (List Int)) (j : Nat) => (cons (toBits (clamp30 (addI (rhe (prim multiply (clamp30 (rhe (dot b (rOff + (prim multiply 2 (prim multiply j din : Nat) : Nat)) kOff muIn din) (14 : Int))) s : Int) (16 : Int)) (s32 b (muOut + (prim multiply 4 j : Nat)))))) acc)) (nil Int) (down dout) : (List Int))))))))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true,
+  production: {effects: [allocation, overflow, recursion], targets: [rust-std]}
+}
+
+theorem{
+  name: clamp30_stays_within_two_to_the_thirty,
+  parameters: [x : Int],
+  statement: (((prim less_than (clamp30 x) (-1073741824 : Int) : Bool) || (prim less_than (1073741824 : Int) (clamp30 x) : Bool)) = false),
+  proof: linear_arithmetic{definitions: [clamp30]},
+  axioms: [Quot.sound, propext]
+}
+
+\end{semanticmodule}
+\end{lexlean}

@@ -35,7 +35,7 @@ definition{
   parameters: [x : Int, y : Int],
   result: Bool,
   body: ((not (prim less_than x y : Bool)) && (not (prim less_than y x : Bool))),
-  axioms: [],
+  axioms: [propext],
   executable: true
 }
 
@@ -143,7 +143,7 @@ definition{
   parameters: [t : Int],
   result: Int,
   body: (if (prim less_than t (0 : Int) : Bool) then (prim negate (prim quotient (prim subtract (prim negate t : Int) (-1073741823 : Int) : Int) (1073741824 : Int) (0 : Int) : Int) : Int) else (prim quotient t (1073741824 : Int) (0 : Int) : Int)),
-  axioms: [],
+  axioms: [propext],
   executable: true
 }
 
@@ -152,7 +152,7 @@ definition{
   parameters: [t : Int],
   result: Int,
   body: (let q : Int := (floorShift30 t); (let r : Int := (prim subtract t (prim multiply q (1073741824 : Int) : Int) : Int); (if (prim less_than (536870912 : Int) r : Bool) then (addI q (1 : Int)) else (if (eqI r (536870912 : Int)) then (if (eqI (prim remainder q (2 : Int) (0 : Int) : Int) (0 : Int)) then q else (addI q (1 : Int))) else q)))),
-  axioms: [],
+  axioms: [propext],
   executable: true
 }
 
@@ -161,7 +161,7 @@ definition{
   parameters: [x : Int],
   result: Int,
   body: (if (prim less_than x (0 : Int) : Bool) then (0 : Int) else (if (prim less_than (255 : Int) x : Bool) then (255 : Int) else x)),
-  axioms: [],
+  axioms: [propext],
   executable: true
 }
 
@@ -179,7 +179,7 @@ definition{
   parameters: [flat : (List Int)],
   result: (List Int),
   body: (let t : (List (List Int)) := (Params::columns (Params::fcWeightsTable)); (let ms : (List Int) := (Params::fcMultipliers); (let bs : (List Int) := (Params::fcBiases); (cons (Network::outputCode flat (Params::atRow t 0) (Params::at ms 0) (Params::fcBias bs 0)) (cons (Network::outputCode flat (Params::atRow t 1) (Params::at ms 1) (Params::fcBias bs 1)) (cons (Network::outputCode flat (Params::atRow t 2) (Params::at ms 2) (Params::fcBias bs 2)) (cons (Network::outputCode flat (Params::atRow t 3) (Params::at ms 3) (Params::fcBias bs 3)) (cons (Network::outputCode flat (Params::atRow t 4) (Params::at ms 4) (Params::fcBias bs 4)) (cons (Network::outputCode flat (Params::atRow t 5) (Params::at ms 5) (Params::fcBias bs 5)) (cons (Network::outputCode flat (Params::atRow t 6) (Params::at ms 6) (Params::fcBias bs 6)) (cons (Network::outputCode flat (Params::atRow t 7) (Params::at ms 7) (Params::fcBias bs 7)) (cons (Network::outputCode flat (Params::atRow t 8) (Params::at ms 8) (Params::fcBias bs 8)) (cons (Network::outputCode flat (Params::atRow t 9) (Params::at ms 9) (Params::fcBias bs 9)) (nil Int)))))))))))))),
-  axioms: [Classical.choice, Quot.sound, propext],
+  axioms: [propext],
   executable: true
 }
 

@@ -1,0 +1,10 @@
+{
+  "expect": {
+    "lock_kappa": "blake3:defbb878d5e1c1bcc81bac6a2ce96277af02dd00306e299df7d610b91654571d",
+    "semantic_id": "blake3:9023e197f240cb05451041263113ef6c68d27ee785c192feaa9fb45038ff52b1",
+    "source_id": "blake3:109f1d8606f681412a128898bd502cdb72722a368cc39da8622eeaa7ec60cbdc"
+  },
+  "roots": [{"package": {"name": "map_operator", "version": "0.1.0"}, "root": "Op.MapOp.apply",
+             "targets": [{"digest": "blake3:5612cb444962378932ef301a5bd8a3c00da8df08d5ed28f95b8a7bbc9090afa0", "id": "rust-std"}]}],
+  "spec": "lexlean/production-request/2"
+}

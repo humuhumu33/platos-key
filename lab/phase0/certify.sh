@@ -11,5 +11,6 @@ sed -e "s#path = \"../stitch-proj/packages/rust-std/mnist_stitch\"#path = \"${B}
 CARGO_TARGET_DIR="$S/cert-harness-target" cargo build --release --quiet -j 4 --manifest-path "$S/cert-harness/Cargo.toml" 2>&1 | tail -3
 for m in rotation random_rotation shuffled_fit; do
   "$S/cert-harness-target/release/cert_harness.exe" "$W/research/phase0/maps/map-$m.bin" "$S/t10k-images.raw" "$W/research/phase0/certified-$m.bin" 2>&1 | tail -1
+  "$S/cert-harness-target/release/cert_harness.exe" "$W/research/phase0i/map-$m.bin" "$S/t10k-images.raw" "$W/research/phase0i/certified-$m.bin" 2>&1 | tail -1
 done
 echo DONE
