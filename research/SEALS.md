@@ -21,3 +21,15 @@ Each seal lists files by BLAKE3 before the run it governs. The commit that adds 
 - `research/phase0/model-b/artifacts/conv2-weights.bin` blake3:f3aefd0b3d9e71e5856b705888cbdec242a078036cc26b6be6d4ccf83346b32d
 - `research/phase0/model-b/artifacts/conv2-bias.bin` blake3:dd75a2349108658ee70e2543f03c86fbaad8fdad9e146533d6ab93d280c3adc3
 - `research/phase0/model-b/artifacts/conv2-multipliers.bin` blake3:58e77ee10c904deb0e92632dea9b2502318c0ed28203888d2ded1a17a02fd9b9
+
+## Phase 1, integer only (sealed 2026-12-03 16:48 UTC, before any key of the three models is extracted; supersedes the float phase 1, which produced no result)
+
+- `research/PLATO-P1I-DESIGN.md` blake3:e8202dfb224dd45623c5e39bc053e560d784df57651f1bf69c2604d98cc1ee7f
+- `atlas-lens/app/src/PlatoRules.lex.tex` blake3:2ddbf2c62588f037d06d669b2768d95864ac7e030cd432a7fc825726db62fd6b
+- `lab/platokey/phase1i.py` blake3:c5db2293308198558e9bf8804513c2496f2480ac8c4ee277bbfe86ef45122e7c
+- `lab/platokey/engine.py` blake3:2047a00036030328cf1ea82aa6250b8f553b3d67df0c368ae7dfbd6ee280cec1
+- `lab/engine/plato-probe-main.rs` blake3:7cbd4f04d77cfb1bd309409d91dada0eadfb285fd89081c29458330b6ee477e1
+- `lab/engine/cpu-decode-patch-hook.diff` blake3:2ea6b8cc25eb71cd7ed9a922db66557b26dc555b20a449395a2bdb1861db0f9c
+- `research/plato/facts.jsonl` blake3:ec2e445a60f18bc3ba95ad4464ef2dc70c84c69d4fb072a2cad152268856c024
+- engine: Hologram-Technologies/prism-hologram-ai `39160fa` plus the diff above
+- models: Qwen2.5-1.5B `2fe0a266…`, Llama-3.2-1B `b04d6137…`, SmolLM2-360M `ed196149…` (SHA-256 of model_q4f16.onnx)

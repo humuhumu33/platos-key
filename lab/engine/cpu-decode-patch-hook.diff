@@ -1,24 +1,41 @@
 diff --git a/crates/cpu-decode/src/lib.rs b/crates/cpu-decode/src/lib.rs
-index 763a76d..d09c039 100755
+index 763a76d..a37c463 100755
 --- a/crates/cpu-decode/src/lib.rs
 +++ b/crates/cpu-decode/src/lib.rs
-@@ -604,6 +604,8 @@ pub struct Session {
+@@ -604,6 +604,11 @@ pub struct Session {
      position: u32,
      probe: Option<(usize, Component)>,
      probed: Option<Vec<u32>>,
 +    /// A residual to write in place of the computed one after this layer, in the next step only (Plato's Key swap).
 +    patch: Option<(usize, Vec<u32>)>,
++    /// Layers whose residual the next step records (Plato's Key keys), and what it recorded.
++    residual_probes: Vec<usize>,
++    residual_rows: Vec<(usize, Vec<u32>)>,
  }
  
  impl Session {
-@@ -616,9 +618,16 @@ impl Session {
+@@ -616,9 +621,30 @@ impl Session {
              position: 0,
              probe: None,
              probed: None,
 +            patch: None,
++            residual_probes: Vec::new(),
++            residual_rows: Vec::new(),
          }
      }
  
++    /// Record the residual after each of `layers` in the next step only.
++    pub fn probe_residuals(&mut self, layers: Vec<usize>) {
++        self.residual_probes = layers;
++        self.residual_rows.clear();
++    }
++
++    /// What `probe_residuals` recorded in the last step, by layer, once.
++    pub fn residuals(&mut self) -> Vec<(usize, Vec<u32>)> {
++        self.residual_probes.clear();
++        std::mem::take(&mut self.residual_rows)
++    }
++
 +    /// Replace the residual after `layer` with `row` (binary32 bit patterns) in the next step only. The swap of
 +    /// Plato's Key: the layers after it read the replacement, every earlier layer is computed as usual.
 +    pub fn patch(&mut self, layer: usize, row: Vec<u32>) {
@@ -28,18 +45,23 @@ index 763a76d..d09c039 100755
      /// Read `component` of `layer` in the next step (EN-97). Why on the
      /// session: a probe is the run itself, recomputed to that point, so what
      /// it reads is the value that produced the answer, not a copy kept aside.
-@@ -657,6 +666,7 @@ impl Session {
+@@ -657,6 +683,9 @@ impl Session {
          Some(Self {
              probe: None,
              probed: None,
 +            patch: None,
++            residual_probes: Vec::new(),
++            residual_rows: Vec::new(),
              keys: cut(&self.keys),
              values: cut(&self.values),
              position: length,
-@@ -1553,6 +1563,11 @@ fn layer_through(
+@@ -1553,6 +1582,14 @@ fn layer_through(
      if session.probe == Some((l, Component::Residual)) {
          session.probed = Some(x.clone());
      }
++    if session.residual_probes.contains(&l) {
++        session.residual_rows.push((l, x.clone()));
++    }
 +    if matches!(&session.patch, Some((pl, row)) if *pl == l && row.len() == x.len()) {
 +        if let Some((_, row)) = session.patch.take() {
 +            x = row;
