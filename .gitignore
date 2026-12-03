@@ -3,3 +3,4 @@ __pycache__/
 atlas-lens/.prism/
 atlas-lens/node_modules/
 atlas-lens/.lexlean/
+.scratch/

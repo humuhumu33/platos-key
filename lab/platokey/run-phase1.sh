@@ -1,7 +1,7 @@
 #!/bin/bash
 # Phase 1 runner: keys for each model, then swaps into each model. One model on disk at a time.
-S="C:/Users/pavel/AppData/Local/Temp/claude/0878f1c8727b9649/109b582c-9bb5-4c66-98cf-e63fa2c6144e/scratchpad"
-W="C:/Users/pavel/Desktop/HOLOGRAM/Projects/platos-key"
+S="${PLATO_SCRATCH:-$(cd "$(dirname "$0")/../.." && pwd)/.scratch}"; mkdir -p "$S"
+W="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$W" || exit 1
 OUT=research/plato/keys; mkdir -p "$OUT"
 declare -A REPO=([qwen]=Qwen/Qwen2.5-1.5B [smol]=HuggingFaceTB/SmolLM2-1.7B [falcon]=tiiuae/Falcon3-1B-Base)
