@@ -40,3 +40,8 @@ Each seal lists files by BLAKE3 before the run it governs. The commit that adds 
 - `lab/phase0/fit_map_int.py` blake3:2c15e3929d5f8c423e33792923504a1438ed7270f4d3d54d47f21a2e8f12151b
 - `lab/engine/plato-probe-main.rs` blake3:7cbd4f04d77cfb1bd309409d91dada0eadfb285fd89081c29458330b6ee477e1
 - `atlas-lens/app/src/Phase0Rules.lex.tex` blake3:a40ec6239c51bee21f8119569da5f3d64907611ff63107bf642e3f604322ed59
+
+## Phase 1, integer only, amendment 1 (sealed 2026-12-03 17:46 UTC, before any key or count was written)
+
+- `research/PLATO-P1I-AMENDMENT-1.md` blake3:3beca1d4fa3d6d27f2bd0c5181eed6f887d6356f3b2a81faca86263d2de87e7a
+- `lab/platokey/phase1i.py` blake3:04820466c18d60350cf15576e5546e1bb9bb56197ab4bd24d8960ec720cd18d3

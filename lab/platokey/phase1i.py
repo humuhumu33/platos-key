@@ -44,18 +44,26 @@ def decided(text, answer):
     return None
 
 
+class Refused(Exception):
+    """The integer engine refused a step (for example NormRefused, FL-57): it computes exactly or not at all."""
+
+
 def recall(e, prompt, subject, answer, probe=(), **patch):
-    """Greedy continuation of min(answer length + 2, 12) tokens, judged by `says`, stopping as soon as it is settled."""
+    """Greedy continuation of min(answer length + 2, 12) tokens, judged by `says`, stopping as soon as it is settled.
+    Raises Refused when the engine refuses a step; the amendment of 2026-12-03 counts that as not recalled."""
     steps = min(e.answer_len(answer) + 2, 12)
-    _, gen, keys = e.run(prompt, subject, 1, probe=probe, **patch)
-    while True:
-        text = e.tok.decode(gen)
-        d = decided(text, answer)
-        if d is not None:
-            return d, keys
-        if len(gen) >= steps:
-            return says(text, answer), keys
-        gen.append(e.ask({'op': 'more'})['gen'][0])
+    try:
+        _, gen, keys = e.run(prompt, subject, 1, probe=probe, **patch)
+        while True:
+            text = e.tok.decode(gen)
+            d = decided(text, answer)
+            if d is not None:
+                return d, keys
+            if len(gen) >= steps:
+                return says(text, answer), keys
+            gen.append(e.ask({'op': 'more'})['gen'][0])
+    except RuntimeError as err:
+        raise Refused(str(err)) from err
 
 
 def blocks(L):
@@ -73,10 +81,15 @@ def nearest(L, pct, cands):
 def keys_worker(args):
     exe, md, facts, idx, cands = args
     e = Engine(exe, md); out = []
-    for i in idx:
+    for n, i in enumerate(idx):
         f = facts[i]
-        r, k = recall(e, f['prompt'], f['subject'], f['answer'], probe=[b - 1 for b in cands])
-        out.append((i, r, {b: k[b - 1] for b in cands}))
+        try:
+            r, k = recall(e, f['prompt'], f['subject'], f['answer'], probe=[b - 1 for b in cands])
+            out.append((i, r, {b: k[b - 1] for b in cands}, None))
+        except Refused as why:
+            out.append((i, False, None, str(why)))
+        if n % 1000 == 999:
+            print(f'worker {idx[0]}: {n + 1} of {len(idx)}', flush=True)
     e.close()
     return out
 
@@ -85,18 +98,23 @@ def keys(exe, md, name, facts_path, out, workers):
     facts = load_facts(facts_path); os.makedirs(out, exist_ok=True)
     e = Engine(exe, md); L, H = e.info['layers'], e.info['hidden']; e.close()
     cands = blocks(L); t0 = time.monotonic_ns()
-    K = {b: np.zeros((len(facts), H), '<u4') for b in cands}; rec = np.zeros(len(facts), bool)
+    K = {b: np.zeros((len(facts), H), '<u4') for b in cands}; rec = np.zeros(len(facts), bool); refused = {}
     jobs = [(exe, md, facts, list(range(w, len(facts), workers)), cands) for w in range(workers)]
     with mp.Pool(workers) as pool:
         for res in pool.imap_unordered(keys_worker, jobs):
-            for i, r, k in res:
+            for i, r, k, why in res:
                 rec[i] = r
+                if why is not None:
+                    refused[i] = why
+                    continue
                 for b in cands:
                     K[b][i] = k[b]
     for b in cands:
         np.save(f'{out}/{name}-B{b}.npy', K[b])
     np.save(f'{out}/{name}-recall.npy', rec)
+    json.dump(sorted(refused), open(f'{out}/{name}-refused.json', 'w'))
     info = {'name': name, 'layers': L, 'hidden': H, 'blocks': cands, 'facts': len(facts), 'recalled': int(rec.sum()),
+            'refused': len(refused), 'refused_reasons': dict(collections.Counter(refused.values())),
             'seconds': (time.monotonic_ns() - t0) // 10 ** 9,
             'kappa': {str(b): 'blake3:' + blake3(K[b].tobytes()).hexdigest() for b in cands}}
     json.dump(info, open(f'{out}/{name}-info.json', 'w'), indent=1); print(info, flush=True)
@@ -114,13 +132,19 @@ def swap_worker(args):
         f, g = facts[i], facts[j]
         if kind == 'first':        # validation: first-token hit
             ids_ans = e.tok.encode(' ' + f['answer'], add_special_tokens=False).ids
-            _, gen, _ = e.run(g['prompt'], g['subject'], 1, patch_layer=lB - 1, map_name=payload[0], key=payload[1])
-            out.append((tag, int(gen[0] == ids_ans[0])))
+            try:
+                _, gen, _ = e.run(g['prompt'], g['subject'], 1, patch_layer=lB - 1, map_name=payload[0], key=payload[1])
+                out.append((tag, int(gen[0] == ids_ans[0])))
+            except RuntimeError:
+                out.append((tag, 0)); out.append((tag + '_refused', 1))
         else:
             patch = {} if kind == 'none' else ({'patch_layer': lB - 1, 'row': payload} if kind == 'row'
                                                else {'patch_layer': lB - 1, 'map_name': payload[0], 'key': payload[1]})
-            r, _ = recall(e, g['prompt'], g['subject'], f['answer'], **patch)
-            out.append((tag, int(r)))
+            try:
+                r, _ = recall(e, g['prompt'], g['subject'], f['answer'], **patch)
+                out.append((tag, int(r)))
+            except Refused:
+                out.append((tag, 0)); out.append((tag + '_refused', 1))
     e.close()
     return out
 
@@ -198,6 +222,7 @@ def swap(exe, md, name, facts_path, out, workers, donors):
         results[f'{A}->{name}'] = {'both': len(both), 'train': len(tr), 'val_swaps': len(vp), 'val_hits': best[0],
                                    'block_donor': bA, 'block_recipient': bB, 'test_swaps': len(tp),
                                    **{c: counts[c] for c in ('rotation', 'self_swap', 'random_rotation', 'shuffled_fit', 'no_swap')},
+                                   'refused': {c: counts[c + '_refused'] for c in ('v', 'rotation', 'self_swap', 'random_rotation', 'shuffled_fit', 'no_swap')},
                                    'maps': {'fitted': kappas, 'random': 'blake3:' + blake3(open(rnd, 'rb').read()).hexdigest(), 'shuffled': k_shf},
                                    'seconds': (time.monotonic_ns() - t0) // 10 ** 9}
         print(f'{A}->{name}', results[f'{A}->{name}'], flush=True)
