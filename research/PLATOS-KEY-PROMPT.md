@@ -80,7 +80,18 @@ Source: https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key. It is a bl
 6. **Memory:** close what you can before a run; a 1.5B model needs about 3.5 GB of free RAM in bf16.
 7. **Scope:** LexLean certifies rules, verdicts and the integer map operator. It does not certify an LLM's float forward pass, which is tested, not proved.
 
-## 5. The three phases
+## 5. The phases
+
+The ultimate goal is to validate and deliver every claim of the Plato's Key thread. `research/CLAIMS.md` maps each claim to its phase, its sealed gate and the strongest status reachable.
+
+**Phase 0. Plato's Key certified end to end on UOR MNIST.** UOR-Foundation/mnist is the template: parameters as `int_tensor` artifacts, a production root, a certified Rust bundle that replays offline.
+
+- Two MNIST models, a fitted integer map, and a stitched root that uses the certified `applyMap` operator with the map as runtime bytes. This avoids the certificate and disk wall that stopped the earlier attempt.
+- **Gate:**
+  - the package equals its integer reference on all 10,000 test images;
+  - it keeps at least 95% of A's accuracy;
+  - the controls stay near chance.
+- It runs on CPU, and is the one place where the transfer itself is certified, not only the verdict.
 
 **Phase 1. Replicate, judged by the kernel.** Sealed in `research/PLATO-P1-DESIGN.md` with `PlatoRules`: CounterFact facts, Qwen2.5-1.5B, SmolLM2-1.7B and Falcon3-1B-Base, all six directions, self-swap and three controls. A direction passes when self-swap is at least 30%, the rotation keeps at least 60% of self-swap, and every control stays at or below 3%; phase 1 is supported when 4 of 6 directions pass, and not interpreted when 3 or more fail on self-swap.
 
