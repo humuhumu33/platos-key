@@ -1,0 +1,362 @@
+From cf86a2c8b692cd12999a407fe330a59838c8e3aa Mon Sep 17 00:00:00 2001
+From: humuhumu33 <68450279+humuhumu33@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 17:17:47 +0000
+Subject: [PATCH] EN-128: read several layers' residuals in one step, and write
+ a residual in place
+
+The session gains probe_residuals and residuals, which read the residual after
+several layers in one pass, and patch, which writes a row in place of the
+residual a layer computes for the next step only. A write past the model's
+layers or of another width is refused before any layer runs with
+DecodeError::PatchRefused (FL-128). Tested by engine_en_128 and engine_fl_128;
+a planted dropped write is rejected (ENGINE-VERIFICATION.md).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CONFORMANCE.md                     |   2 +
+ ENGINE-VERIFICATION.md             |  24 ++++++
+ crates/conformance/tests/engine.rs | 122 +++++++++++++++++++++++++++++
+ crates/cpu-decode/src/lib.rs       |  54 +++++++++++++
+ features/suites/engine.feature     |  12 +++
+ model/failures.toml                |   8 ++
+ model/ids.toml                     |   6 ++
+ 7 files changed, 228 insertions(+)
+
+diff --git a/CONFORMANCE.md b/CONFORMANCE.md
+index 2f10542..6ba9c21 100644
+--- a/CONFORMANCE.md
++++ b/CONFORMANCE.md
+@@ -101,6 +101,7 @@ not forbid `unwrap`, `expect` and `panic!` (R5).
+ | `EN-125` | `build` | The helpers screen the head: a helper holding head rows of halves builds their HeadScreen when it holds them, and answers decode::SCREEN_NUMBER with the ScreenPart of its rows, written at its first row, within its rows' own room; exact::screen_finish merges the parts into the candidates the whole head's screen gives, because a part keeps every row whose upper bound reaches the floor its own best lower bound sets and the floor only rises with a higher best; cpu-decode's pick_by takes the candidates from such a merge. Checked by running the module's helpers in Node against the whole head's screen natively |
+ | `EN-126` | `build` | Attention sums exactly by exponent: cpu-decode's attend_head reads each binary32 value as its significand and power by exact::binary32_parts, and each score and output is exact::sum_round of the products, which adds products of one power in one i128 bucket and folds the buckets once by doubling, or adds by Sum where the powers lie more than 40 apart; the bits are KN-62's, which the kernel test replays |
+ | `EN-127` | `build` | The page picks a token without every logit: the module's decode_pick takes a token through the open model and answers only the greedy token, the one decode_step answers, by cpu-decode's pick_by; with helpers that answer screen parts, as decode_screen_parts says the page's CPU helpers do, the candidates are exact::screen_finish of their parts, with none the module's own HeadScreen of the head, cached until the model changes; where either cannot say, every row is multiplied. The page's integer engine asks decode_pick for every token whose logits nothing reads. Checked on GP-19's Qwen3 fixture: sixteen picks from one to four helpers' parts, as the module's slices_run writes them, and sixteen from the module's own decode_pick, are decode_step's greedy tokens, every helper pick screened; and the page's sources ask decode_pick and decode_screen_parts |
++| `EN-128` | `build` | A run can read the residual after several layers at one position in one step, and write a residual in place of the one a layer computed, for that step only: the probes read exactly the bits single-layer probes (EN-97) read, a write of the bits the layer computed leaves every logit of the run unchanged, and a write of another position's residual changes the step's logits; the layers before the write and every later step are computed as usual. |
+ 
+ ## gpu
+ 
+@@ -314,6 +315,7 @@ not that the test provokes the failure.
+ | `FL-74` | `wasm` | `CallError::Encode` | An encoder could not be read from the weights the page handed its module, or could not run, and the page is told the encoder's own failure |
+ | `FL-80` | `cpu-decode` | `DecodeError::Elsewhere` | A product answered outside the model, by the engine's helpers, came back with another number of rows than the matrix has, so the step is refused rather than run on it |
+ | `FL-110` | `cpu-decode` | `DecodeError::NotHeld` | A model read before its weights all arrived is refused where it is not yet whole: a step while a layer is missing, a layer the prefill is not at or does not hold, a finish before every layer has run, and an empty prompt |
++| `FL-128` | `cpu-decode` | `DecodeError::PatchRefused` | A residual write (EN-128) names a layer at or past the model's, or a row that is not the residual stream's width |
+ 
+ ## Cited authorities
+ 
+diff --git a/ENGINE-VERIFICATION.md b/ENGINE-VERIFICATION.md
+index 4c30543..fcf86f9 100644
+--- a/ENGINE-VERIFICATION.md
++++ b/ENGINE-VERIFICATION.md
+@@ -3539,3 +3539,27 @@ The scaffolded test failed first with `EN-127 is registered and not built`; writ
+ The module as `engine_en_26` builds it, without `simd128`, first came to 2,100,800 bytes, over the 2,097,152 a page may ask for. Two changes brought it back without moving the ceiling. `screen_finish` no longer sorts the merged rows: each part is a run of rows in order and runs do not overlap, so it orders the handful of parts by their first row and concatenates them, and gives no candidates, every row multiplied, where the rows are not then in order; this removed the only sort of row numbers from the module, about 3.6 KB. `decode_pick` asks one candidates closure and calls `pick_by` once, through `decode::screen_candidates`, rather than compiling the pick once for each kind of screen. `part_tests` now merge every cut's parts in reverse as well, and an unordered part gives none.
+ 
+ CI's build of that came to 2,097,300, still 148 over: the test's build carries the machine's paths. `model_of`, which builds the forward pass's map of weights at each call, collected it from the module's own map, which compiles a sort of (name, weight) pairs into the module for entries already in order; it now inserts them one at a time, the same map, and the module is about 5.3 KB smaller. The module is 2,091,795 bytes as `engine_en_26` builds it on this machine. By `just engine-build` it is 2,076,173 bytes, and the seal moves to `blake3:5f02dff4…8e0c` (EN-90).
++
++## EN-128, a residual written in place, and several read in one step
++
++The session gains two things for its next step. `probe_residuals` reads the residual after each of several layers in one pass, which `probe` (EN-97) reads one layer per pass. `patch` writes a row in place of the residual a layer computes, so the layers after it read the written row as the model's own; the layers before it run as usual, and only that step is written. A write at a layer past the model's, or of a row of another width, is refused by that step with `DecodeError::PatchRefused` (FL-128) before any layer runs, and the run is as it was.
++
++Why: it is how a representation is tested for use rather than likeness. A state taken from another position, or mapped from another model, either changes what the model computes next or it does not.
++
++| Claim | Evidence | Kind |
++| --- | --- | --- |
++| Every layer's residual, read in one step at a position past GP-19's prompt, is the bits a single-layer probe (EN-97) reads there; a layer past the model's reads nothing; the rows are read once | `engine_en_128` | tested |
++| Writing the bits a layer computed leaves the step's logits and the next three steps' logits unchanged, bit for bit | the same | tested |
++| Writing the same layer's residual from the position before changes the step's logits | the same | tested |
++| A write past the model's layers, or of a row one narrower or one wider, is refused, leaves the position where it was, and the next step is the run's | `engine_fl_128` | tested |
++
++### The gate: `cargo test -p repo-conformance --test engine engine_en_128 engine_fl_128`
++
++The scaffolded tests failed first with `EN-128 is registered and not built` and `FL-128 is registered and not built`.
++
++Planted on 2026-12-03:
++
++| Planted | Result |
++| --- | --- |
++| The written row is dropped instead of placed (`drop(row)` for `x = row`) | rejected: `a write of another position's residual left the logits unchanged` |
++| none | passed, with EN-97 |
+diff --git a/crates/conformance/tests/engine.rs b/crates/conformance/tests/engine.rs
+index 5669668..184addd 100644
+--- a/crates/conformance/tests/engine.rs
++++ b/crates/conformance/tests/engine.rs
+@@ -13687,3 +13687,125 @@ fn engine_en_127() {
+         "the page's CPU helpers must say they answer the screen's parts"
+     );
+ }
++
++/// `EN-128`: A run can read the residual after several layers at one position in one step, and write a residual in place of the one a layer computed, for that step only: the probes read exactly the bits single-layer probes (EN-97) read, a write of the bits the layer computed leaves every logit of the run unchanged, and a write of another position's residual changes the step's logits; the layers before the write and every later step are computed as usual.
++#[test]
++fn engine_en_128() {
++    use hologram_ai_cpu_decode::{advance, step, Component, Session};
++    let fixture = en_49_fixture("qwen3");
++    let (nodes, initializers) = en_49_graph(&fixture.graph);
++    let model = hologram_ai_cpu_decode::read(&nodes, &initializers, en_49_config(&fixture))
++        .expect("the model reads");
++    let layers = model.dims.layers;
++    let (tokens, _) = en_49_run(&model, &fixture.prompt);
++    let ids: Vec<u32> = fixture.prompt.iter().chain(&tokens).copied().collect();
++    let at = fixture.prompt.len() + 2;
++    let replay = |to: usize| -> Session {
++        let mut session = Session::new(&model);
++        for &id in &ids[..to] {
++            advance(&model, &mut session, id).expect("a step");
++        }
++        session
++    };
++    // Every layer's residual, and one layer past the model's, read in one step.
++    let mut session = replay(at);
++    session.probe_residuals((0..=layers).collect());
++    let plain = step(&model, &mut session, ids[at]).expect("the probed step");
++    let rows = session.residuals();
++    assert_eq!(
++        rows.len(),
++        layers,
++        "one row for each layer the model has, none past it"
++    );
++    for (layer, row) in &rows {
++        let mut single = replay(at);
++        single.probe(*layer, Component::Residual);
++        step(&model, &mut single, ids[at]).expect("the single probe's step");
++        assert_eq!(
++            single.probed().as_ref(),
++            Some(row),
++            "layer {layer}: not the bits EN-97 reads"
++        );
++    }
++    assert!(session.residuals().is_empty(), "the rows are read once");
++    // Writing a layer's own residual back is the run, at this step and after it.
++    let continue_from = |mut session: Session, first: Vec<u32>| -> Vec<Vec<u32>> {
++        let mut out = vec![first];
++        for &id in &ids[at + 1..ids.len().min(at + 4)] {
++            out.push(step(&model, &mut session, id).expect("a later step"));
++        }
++        out
++    };
++    let reference = continue_from(session, plain.clone());
++    let layer = layers / 3;
++    let own = rows[layer].1.clone();
++    let mut written = replay(at);
++    written.patch(layer, own);
++    let logits = step(&model, &mut written, ids[at]).expect("the written step");
++    assert_eq!(
++        continue_from(written, logits),
++        reference,
++        "writing the computed bits changed the run"
++    );
++    // Another position's residual, written at the same layer, changes this step's logits.
++    let mut earlier = replay(at - 1);
++    earlier.probe(layer, Component::Residual);
++    step(&model, &mut earlier, ids[at - 1]).expect("the earlier step");
++    let other = earlier.probed().expect("the earlier residual");
++    assert_ne!(
++        other, rows[layer].1,
++        "the two positions' residuals are the same bits"
++    );
++    let mut swapped = replay(at);
++    swapped.patch(layer, other);
++    let changed = step(&model, &mut swapped, ids[at]).expect("the swapped step");
++    assert_ne!(
++        changed, plain,
++        "a write of another position's residual left the logits unchanged"
++    );
++}
++
++/// `FL-128`: A residual write (EN-128) names a layer at or past the model's, or a row that is not the residual stream's width
++#[test]
++fn engine_fl_128() {
++    use hologram_ai_cpu_decode::{advance, step, DecodeError, Session};
++    let fixture = en_49_fixture("qwen3");
++    let (nodes, initializers) = en_49_graph(&fixture.graph);
++    let model = hologram_ai_cpu_decode::read(&nodes, &initializers, en_49_config(&fixture))
++        .expect("the model reads");
++    let (layers, hidden) = (model.dims.layers, model.dims.hidden);
++    let prompt = &fixture.prompt;
++    let fresh = || -> Session {
++        let mut session = Session::new(&model);
++        for &id in &prompt[..prompt.len() - 1] {
++            advance(&model, &mut session, id).expect("a step");
++        }
++        session
++    };
++    let last = prompt[prompt.len() - 1];
++    let reference = step(&model, &mut fresh(), last).expect("the plain step");
++    for (layer, width, what) in [
++        (layers, hidden, "a layer past the model's"),
++        (0, hidden - 1, "a narrower row"),
++        (0, hidden + 1, "a wider row"),
++    ] {
++        let mut session = fresh();
++        let position = session.position();
++        session.patch(layer, vec![0; width]);
++        assert_eq!(
++            step(&model, &mut session, last),
++            Err(DecodeError::PatchRefused),
++            "{what} was not refused"
++        );
++        assert_eq!(
++            session.position(),
++            position,
++            "{what}: the refused step moved the run"
++        );
++        assert_eq!(
++            step(&model, &mut session, last).as_ref(),
++            Ok(&reference),
++            "{what}: the run after the refusal is not the run"
++        );
++    }
++}
+diff --git a/crates/cpu-decode/src/lib.rs b/crates/cpu-decode/src/lib.rs
+index 763a76d..e324d69 100755
+--- a/crates/cpu-decode/src/lib.rs
++++ b/crates/cpu-decode/src/lib.rs
+@@ -49,6 +49,10 @@ pub enum DecodeError {
+     /// order: a step on a model with a layer still missing, a layer the
+     /// prefill is not at, or an empty prompt.
+     NotHeld,
++    /// `FL-128`: a residual write (EN-128) names a layer at or past the
++    /// model's, or a row that is not the residual stream's width. The write is
++    /// dropped and the session is otherwise as it was.
++    PatchRefused,
+ }
+ 
+ impl From<ExactError> for DecodeError {
+@@ -604,6 +608,9 @@ pub struct Session {
+     position: u32,
+     probe: Option<(usize, Component)>,
+     probed: Option<Vec<u32>>,
++    patch: Option<(usize, Vec<u32>)>,
++    residual_probes: Vec<usize>,
++    residual_rows: Vec<(usize, Vec<u32>)>,
+ }
+ 
+ impl Session {
+@@ -616,9 +623,38 @@ impl Session {
+             position: 0,
+             probe: None,
+             probed: None,
++            patch: None,
++            residual_probes: Vec::new(),
++            residual_rows: Vec::new(),
+         }
+     }
+ 
++    /// Read the residual after each of `layers` in the next step (EN-128):
++    /// one pass for what [`Session::probe`] reads one layer per pass. A layer
++    /// past the model's reads nothing.
++    pub fn probe_residuals(&mut self, layers: Vec<usize>) {
++        self.residual_probes = layers;
++        self.residual_rows.clear();
++    }
++
++    /// What [`Session::probe_residuals`] read in the last step, by layer in
++    /// the order the layers ran, once.
++    pub fn residuals(&mut self) -> Vec<(usize, Vec<u32>)> {
++        self.residual_probes.clear();
++        std::mem::take(&mut self.residual_rows)
++    }
++
++    /// Write `row`, binary32 bit patterns, in place of the residual `layer`
++    /// computes in the next step, and only then (EN-128). Why: a state taken
++    /// from another position or another model can be read by the layers after
++    /// `layer` as the model's own, which is how a representation is tested
++    /// for use rather than for likeness. The layers before it are computed as
++    /// usual. A layer past the model's or a row of another width is refused
++    /// by that step with [`DecodeError::PatchRefused`].
++    pub fn patch(&mut self, layer: usize, row: Vec<u32>) {
++        self.patch = Some((layer, row));
++    }
++
+     /// Read `component` of `layer` in the next step (EN-97). Why on the
+     /// session: a probe is the run itself, recomputed to that point, so what
+     /// it reads is the value that produced the answer, not a copy kept aside.
+@@ -657,6 +693,9 @@ impl Session {
+         Some(Self {
+             probe: None,
+             probed: None,
++            patch: None,
++            residual_probes: Vec::new(),
++            residual_rows: Vec::new(),
+             keys: cut(&self.keys),
+             values: cut(&self.values),
+             position: length,
+@@ -1422,6 +1461,12 @@ fn through(
+     if model.layers.len() != model.dims.layers {
+         return Err(DecodeError::NotHeld);
+     }
++    if let Some((layer, row)) = &session.patch {
++        if *layer >= model.dims.layers || row.len() != model.dims.hidden {
++            session.patch = None;
++            return Err(DecodeError::PatchRefused);
++        }
++    }
+     let position = session.position;
+     let mut x = embed(model, token)?;
+     for l in 0..model.layers.len() {
+@@ -1553,6 +1598,15 @@ fn layer_through(
+     if session.probe == Some((l, Component::Residual)) {
+         session.probed = Some(x.clone());
+     }
++    if session.residual_probes.contains(&l) {
++        session.residual_rows.push((l, x.clone()));
++    }
++    if matches!(&session.patch, Some((layer, _)) if *layer == l) {
++        match session.patch.take() {
++            Some((_, row)) if row.len() == x.len() => x = row,
++            _ => return Err(DecodeError::PatchRefused),
++        }
++    }
+     Ok(x)
+ }
+ 
+diff --git a/features/suites/engine.feature b/features/suites/engine.feature
+index c0e4202..60e14f5 100644
+--- a/features/suites/engine.feature
++++ b/features/suites/engine.feature
+@@ -966,3 +966,15 @@ Feature: engine
+     Given the fixture EN-127 needs
+     When the suite exercises EN-127
+     Then The page picks a token without every logit: the module's decode_pick takes a token through the open model and answers only the greedy token, the one decode_step answers, by cpu-decode's pick_by; with helpers that answer screen parts, as decode_screen_parts says the page's CPU helpers do, the candidates are exact::screen_finish of their parts, with none the module's own HeadScreen of the head, cached until the model changes; where either cannot say, every row is multiplied. The page's integer engine asks decode_pick for every token whose logits nothing reads. Checked on GP-19's Qwen3 fixture: sixteen picks from one to four helpers' parts, as the module's slices_run writes them, and sixteen from the module's own decode_pick, are decode_step's greedy tokens, every helper pick screened; and the page's sources ask decode_pick and decode_screen_parts
++
++  @EN-128 @build
++  Scenario: A run can read the residual after several layers at one position in one step, and write a residual in place of the one a layer computed, for that step only: the probes read exactly the bits single-layer probes (EN-97) read, a write of the bits the layer computed leaves every logit of the run unchanged, and a write of another position's residual changes the step's logits; the layers before the write and every later step are computed as usual.
++    Given the fixture EN-128 needs
++    When the suite exercises EN-128
++    Then A run can read the residual after several layers at one position in one step, and write a residual in place of the one a layer computed, for that step only: the probes read exactly the bits single-layer probes (EN-97) read, a write of the bits the layer computed leaves every logit of the run unchanged, and a write of another position's residual changes the step's logits; the layers before the write and every later step are computed as usual.
++
++  @FL-128 @build
++  Scenario: A residual write (EN-128) names a layer at or past the model's, or a row that is not the residual stream's width
++    Given the input that makes hologram-ai-cpu-decode return DecodeError::PatchRefused
++    When the suite exercises FL-128
++    Then A residual write (EN-128) names a layer at or past the model's, or a row that is not the residual stream's width
+diff --git a/model/failures.toml b/model/failures.toml
+index 003ef7a..336ec87 100644
+--- a/model/failures.toml
++++ b/model/failures.toml
+@@ -575,3 +575,11 @@ type = "DecodeError"
+ variant = "NotHeld"
+ suite = "engine"
+ condition = "A model read before its weights all arrived is refused where it is not yet whole: a step while a layer is missing, a layer the prefill is not at or does not hold, a finish before every layer has run, and an empty prompt"
++
++[[failure]]
++id = "FL-128"
++crate = "cpu-decode"
++type = "DecodeError"
++variant = "PatchRefused"
++suite = "engine"
++condition = "A residual write (EN-128) names a layer at or past the model's, or a row that is not the residual stream's width"
+diff --git a/model/ids.toml b/model/ids.toml
+index 8fa6471..bff8216 100644
+--- a/model/ids.toml
++++ b/model/ids.toml
+@@ -1241,3 +1241,9 @@ id = "EN-127"
+ level = "build"
+ suite = "engine"
+ statement = "The page picks a token without every logit: the module's decode_pick takes a token through the open model and answers only the greedy token, the one decode_step answers, by cpu-decode's pick_by; with helpers that answer screen parts, as decode_screen_parts says the page's CPU helpers do, the candidates are exact::screen_finish of their parts, with none the module's own HeadScreen of the head, cached until the model changes; where either cannot say, every row is multiplied. The page's integer engine asks decode_pick for every token whose logits nothing reads. Checked on GP-19's Qwen3 fixture: sixteen picks from one to four helpers' parts, as the module's slices_run writes them, and sixteen from the module's own decode_pick, are decode_step's greedy tokens, every helper pick screened; and the page's sources ask decode_pick and decode_screen_parts"
++
++[[id]]
++id = "EN-128"
++level = "build"
++suite = "engine"
++statement = "A run can read the residual after several layers at one position in one step, and write a residual in place of the one a layer computed, for that step only: the probes read exactly the bits single-layer probes (EN-97) read, a write of the bits the layer computed leaves every logit of the run unchanged, and a write of another position's residual changes the step's logits; the layers before the write and every later step are computed as usual."
+-- 
+2.54.0.windows.1
+
