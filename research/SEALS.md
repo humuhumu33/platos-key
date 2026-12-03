@@ -33,3 +33,10 @@ Each seal lists files by BLAKE3 before the run it governs. The commit that adds 
 - `research/plato/facts.jsonl` blake3:ec2e445a60f18bc3ba95ad4464ef2dc70c84c69d4fb072a2cad152268856c024
 - engine: Hologram-Technologies/prism-hologram-ai `39160fa` plus the diff above
 - models: Qwen2.5-1.5B `2fe0a266…`, Llama-3.2-1B `b04d6137…`, SmolLM2-360M `ed196149…` (SHA-256 of model_q4f16.onnx)
+
+## Phase 0i (sealed 2026-12-03 16:55 UTC, before the integer maps are fitted)
+
+- `research/PHASE0I-DESIGN.md` blake3:19967ff73c6ff874861bc85c81433e726f39f4ffd9c40ed5d69d22a7ccabd6bf
+- `lab/phase0/fit_map_int.py` blake3:2c15e3929d5f8c423e33792923504a1438ed7270f4d3d54d47f21a2e8f12151b
+- `lab/engine/plato-probe-main.rs` blake3:7cbd4f04d77cfb1bd309409d91dada0eadfb285fd89081c29458330b6ee477e1
+- `atlas-lens/app/src/Phase0Rules.lex.tex` blake3:a40ec6239c51bee21f8119569da5f3d64907611ff63107bf642e3f604322ed59
