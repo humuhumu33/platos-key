@@ -1,0 +1,87 @@
+\begin{lexlean}{Phase0Rules}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\importmodule{Phase2Rules}
+\title{Boolean}
+\begin{semanticmodule}
+definition{
+  name: exactHolds,
+  parameters: [agree : Nat, n : Nat],
+  result: Bool,
+  body: ((1 <=? n) && (agree =? n))
+}
+
+definition{
+  name: transferHolds,
+  parameters: [stitched : Nat, own : Nat],
+  result: Bool,
+  body: ((1 <=? own) && ((prim multiply 95 own : Nat) <=? (prim multiply 100 stitched : Nat)))
+}
+
+definition{
+  name: controlHolds,
+  parameters: [c : Nat, n : Nat],
+  result: Bool,
+  body: ((prim multiply 5 c : Nat) <=? n)
+}
+
+definition{
+  name: phase0Passes,
+  parameters: [n : Nat, agree : Nat, stitched : Nat, own : Nat, rnd : Nat, shf : Nat, replay : Nat],
+  result: Bool,
+  body: (((((exactHolds agree n) && (transferHolds stitched own)) && (controlHolds rnd n)) && (controlHolds shf n)) && (replay =? 1))
+}
+
+definition{
+  name: phase0Verdict,
+  parameters: [n : Nat, agree : Nat, stitched : Nat, own : Nat, rnd : Nat, shf : Nat, replay : Nat],
+  result: Nat,
+  body: (if (phase0Passes n agree stitched own rnd shf replay) then (Phase2Rules::supported) else (Phase2Rules::refuted))
+}
+
+definition{
+  name: breaksExact,
+  parameters: [n : Nat, agree : Nat, stitched : Nat, own : Nat, rnd : Nat, shf : Nat, replay : Nat],
+  result: Bool,
+  body: (((phase0Verdict n agree stitched own rnd shf replay) =? (Phase2Rules::supported)) && (not (agree =? n)))
+}
+
+theorem{
+  name: support_needs_the_package_to_agree_on_every_image,
+  parameters: [n : Nat, agree : Nat, stitched : Nat, own : Nat, rnd : Nat, shf : Nat, replay : Nat],
+  statement: ((breaksExact n agree stitched own rnd shf replay) = false),
+  proof: linear_arithmetic{definitions: [Phase2Rules::refuted, Phase2Rules::supported, breaksExact, controlHolds, exactHolds, phase0Passes, phase0Verdict, transferHolds]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksTransfer,
+  parameters: [n : Nat, agree : Nat, stitched : Nat, own : Nat, rnd : Nat, shf : Nat, replay : Nat],
+  result: Bool,
+  body: (((phase0Verdict n agree stitched own rnd shf replay) =? (Phase2Rules::supported)) && ((prim multiply 100 stitched : Nat) <? (prim multiply 95 own : Nat)))
+}
+
+theorem{
+  name: support_needs_ninety_five_percent_of_the_recipients_accuracy,
+  parameters: [n : Nat, agree : Nat, stitched : Nat, own : Nat, rnd : Nat, shf : Nat, replay : Nat],
+  statement: ((breaksTransfer n agree stitched own rnd shf replay) = false),
+  proof: linear_arithmetic{definitions: [Phase2Rules::refuted, Phase2Rules::supported, breaksTransfer, controlHolds, exactHolds, phase0Passes, phase0Verdict, transferHolds]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksControl,
+  parameters: [n : Nat, agree : Nat, stitched : Nat, own : Nat, rnd : Nat, shf : Nat, replay : Nat],
+  result: Bool,
+  body: (((phase0Verdict n agree stitched own rnd shf replay) =? (Phase2Rules::supported)) && ((n <? (prim multiply 5 rnd : Nat)) || (n <? (prim multiply 5 shf : Nat))))
+}
+
+theorem{
+  name: support_needs_both_controls_at_twenty_percent_or_less,
+  parameters: [n : Nat, agree : Nat, stitched : Nat, own : Nat, rnd : Nat, shf : Nat, replay : Nat],
+  statement: ((breaksControl n agree stitched own rnd shf replay) = false),
+  proof: linear_arithmetic{definitions: [Phase2Rules::refuted, Phase2Rules::supported, breaksControl, controlHolds, exactHolds, phase0Passes, phase0Verdict, transferHolds]},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

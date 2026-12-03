@@ -1,0 +1,11 @@
+{
+ "seed": 7,
+ "epochs": 4,
+ "scales": {
+  "s_in": 0.00392156862745098,
+  "a1": 0.017577320921654795,
+  "a2": 0.08344710854923024
+ },
+ "float_accuracy": 9759,
+ "integer_front_float_fc_accuracy": 9760
+}

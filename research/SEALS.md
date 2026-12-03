@@ -1,0 +1,23 @@
+# Seals
+
+Each seal lists files by BLAKE3 before the run it governs. The commit that adds a seal is its timestamp.
+
+## Phase 1 (sealed 2026-12-03 15:07 UTC; restored byte for byte, see README)
+
+- `research/PLATO-P1-DESIGN.md` blake3:920ac8bbd35c3f2df6911a8d749bb65bc51f0ff4f1f79459a3b661a6cf82c690
+- `atlas-lens/app/src/PlatoRules.lex.tex` blake3:2ddbf2c62588f037d06d669b2768d95864ac7e030cd432a7fc825726db62fd6b
+- `lab/platokey/phase1.py` blake3:51d1dbec3395bbaf0d7cbebfa2ca77495c08eca6c654da6a88e5d8342f759938
+- `research/plato/facts.jsonl` blake3:ec2e445a60f18bc3ba95ad4464ef2dc70c84c69d4fb072a2cad152268856c024
+
+## Phase 0 (sealed 2026-12-03 16:12 UTC, before any map is fitted; kernel 8 of 8, planted 90% bar rejected)
+
+- `research/PHASE0-DESIGN.md` blake3:be4e093052c706d10f3a1ad0b8b5db7a68a9d72d07e3850b217bec27529e3643
+- `atlas-lens/app/src/Phase0Rules.lex.tex` blake3:a40ec6239c51bee21f8119569da5f3d64907611ff63107bf642e3f604322ed59
+- `lab/phase0/intref.py` blake3:f3916e7712763a59496bf78b64e264720f1e138957e311319c52bd1198828f89
+- `lab/phase0/train_b.py` blake3:10570b45a14acc589e34d1feb978e5e7edccab7ffc0dbc463467dccc18d7da0c
+- `research/phase0/model-b/artifacts/conv1-weights.bin` blake3:82e733df7c23d790c4d5fd1396ab5d83e4297792e56a8da91a2421a27ada8b7f
+- `research/phase0/model-b/artifacts/conv1-bias.bin` blake3:e96d8c64f663f76c45979e198792cfbb8db8d8f2cb399ed79fbe0a42468f1091
+- `research/phase0/model-b/artifacts/conv1-multipliers.bin` blake3:c927641038fb24eabe5dac3331f63ad0b4d085bd4812d687b0e25139500fa51f
+- `research/phase0/model-b/artifacts/conv2-weights.bin` blake3:f3aefd0b3d9e71e5856b705888cbdec242a078036cc26b6be6d4ccf83346b32d
+- `research/phase0/model-b/artifacts/conv2-bias.bin` blake3:dd75a2349108658ee70e2543f03c86fbaad8fdad9e146533d6ab93d280c3adc3
+- `research/phase0/model-b/artifacts/conv2-multipliers.bin` blake3:58e77ee10c904deb0e92632dea9b2502318c0ed28203888d2ded1a17a02fd9b9
