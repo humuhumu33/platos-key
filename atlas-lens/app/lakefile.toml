@@ -1,0 +1,6 @@
+name = "PrismAtlasLens"
+version = "0.1.0"
+defaultTargets = ["PrismAtlasLens"]
+
+[[lean_lib]]
+name = "PrismAtlasLens"

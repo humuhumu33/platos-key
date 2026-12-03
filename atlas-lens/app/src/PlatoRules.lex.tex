@@ -1,0 +1,95 @@
+\begin{lexlean}{PlatoRules}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\importmodule{Phase2Rules}
+\title{Boolean}
+\begin{semanticmodule}
+definition{
+  name: selfOk,
+  parameters: [self : Nat, n : Nat],
+  result: Bool,
+  body: ((1 <=? n) && ((prim multiply 3 n : Nat) <=? (prim multiply 10 self : Nat)))
+}
+
+definition{
+  name: retentionOk,
+  parameters: [rot : Nat, self : Nat],
+  result: Bool,
+  body: ((1 <=? self) && ((prim multiply 6 self : Nat) <=? (prim multiply 10 rot : Nat)))
+}
+
+definition{
+  name: controlOk,
+  parameters: [c : Nat, n : Nat],
+  result: Bool,
+  body: ((prim multiply 100 c : Nat) <=? (prim multiply 3 n : Nat))
+}
+
+definition{
+  name: directionPasses,
+  parameters: [n : Nat, self : Nat, rot : Nat, rnd : Nat, shf : Nat, none : Nat],
+  result: Bool,
+  body: (((((selfOk self n) && (retentionOk rot self)) && (controlOk rnd n)) && (controlOk shf n)) && (controlOk none n))
+}
+
+definition{
+  name: breaksRetention,
+  parameters: [n : Nat, self : Nat, rot : Nat, rnd : Nat, shf : Nat, none : Nat],
+  result: Bool,
+  body: ((directionPasses n self rot rnd shf none) && ((prim multiply 10 rot : Nat) <? (prim multiply 6 self : Nat)))
+}
+
+theorem{
+  name: a_passing_direction_keeps_sixty_percent_of_self_swap,
+  parameters: [n : Nat, self : Nat, rot : Nat, rnd : Nat, shf : Nat, none : Nat],
+  statement: ((breaksRetention n self rot rnd shf none) = false),
+  proof: linear_arithmetic{definitions: [breaksRetention, controlOk, directionPasses, retentionOk, selfOk]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksControl,
+  parameters: [n : Nat, self : Nat, rot : Nat, rnd : Nat, shf : Nat, none : Nat],
+  result: Bool,
+  body: ((directionPasses n self rot rnd shf none) && ((((prim multiply 3 n : Nat) <? (prim multiply 100 rnd : Nat)) || ((prim multiply 3 n : Nat) <? (prim multiply 100 shf : Nat))) || ((prim multiply 3 n : Nat) <? (prim multiply 100 none : Nat))))
+}
+
+theorem{
+  name: a_passing_direction_has_every_control_at_three_percent_or_less,
+  parameters: [n : Nat, self : Nat, rot : Nat, rnd : Nat, shf : Nat, none : Nat],
+  statement: ((breaksControl n self rot rnd shf none) = false),
+  proof: linear_arithmetic{definitions: [breaksControl, controlOk, directionPasses, retentionOk, selfOk]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: phaseVerdict,
+  parameters: [passes : Nat, setupFails : Nat],
+  result: Nat,
+  body: (if (3 <=? setupFails) then (Phase2Rules::notInterpreted) else (if (4 <=? passes) then (Phase2Rules::supported) else (Phase2Rules::refuted)))
+}
+
+definition{
+  name: breaksVerdict,
+  parameters: [passes : Nat, setupFails : Nat],
+  result: Bool,
+  body: (((phaseVerdict passes setupFails) =? (Phase2Rules::supported)) && ((passes <? 4) || (3 <=? setupFails)))
+}
+
+theorem{
+  name: support_needs_four_passing_directions_and_a_working_setup,
+  parameters: [passes : Nat, setupFails : Nat],
+  statement: ((breaksVerdict passes setupFails) = false),
+  proof: linear_arithmetic{definitions: [Phase2Rules::notInterpreted, Phase2Rules::refuted, Phase2Rules::supported, breaksVerdict, phaseVerdict]},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: the_published_medians_pass_the_direction_rule,
+  parameters: [],
+  statement: ((directionPasses 1000 550 410 22 22 0) = true),
+  proof: decide{},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}
