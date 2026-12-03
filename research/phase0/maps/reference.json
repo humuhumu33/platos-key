@@ -1,0 +1,12 @@
+{
+ "design": "research/PHASE0-DESIGN.md",
+ "n": 10000,
+ "own_A": 9892,
+ "scale": 1.1526949160667568,
+ "rotation": 9578,
+ "rotation_kappa": "blake3:c8971ae566750c5a2012123789bc9d40352b5fee8dd6870d6b4405f68e40f74c",
+ "random_rotation": 333,
+ "random_rotation_kappa": "blake3:4122dd7b3a423e5edf754183eced67772bd71ead6c88a4c8166c7e1764403d35",
+ "shuffled_fit": 958,
+ "shuffled_fit_kappa": "blake3:9930121187f6c1fea74917c76b86937e5defd8a967278bcf32f77a11376d9556"
+}

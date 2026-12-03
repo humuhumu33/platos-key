@@ -1,0 +1,23 @@
+{
+  "expect": {
+    "lock_kappa": "blake3:3f2b724088b305105db202c05c05701d73c690341c8351ed7014bca45bb62f4d",
+    "semantic_id": "blake3:092b5d709e85878d06369bd0eb8d00f28c005ba703acf6b4c4703af52ba5c731",
+    "source_id": "blake3:d2e20e02b992c64901dbffa7635f8b880cb02627d12d347bd7f4ddf9c81ddcbe"
+  },
+  "roots": [
+    {
+      "package": {
+        "name": "mnist_stitch",
+        "version": "0.1.0"
+      },
+      "root": "Mnist.Stitch.classify",
+      "targets": [
+        {
+          "digest": "blake3:5612cb444962378932ef301a5bd8a3c00da8df08d5ed28f95b8a7bbc9090afa0",
+          "id": "rust-std"
+        }
+      ]
+    }
+  ],
+  "spec": "lexlean/production-request/2"
+}

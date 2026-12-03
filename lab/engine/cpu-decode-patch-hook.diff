@@ -1,0 +1,50 @@
+diff --git a/crates/cpu-decode/src/lib.rs b/crates/cpu-decode/src/lib.rs
+index 763a76d..d09c039 100755
+--- a/crates/cpu-decode/src/lib.rs
++++ b/crates/cpu-decode/src/lib.rs
+@@ -604,6 +604,8 @@ pub struct Session {
+     position: u32,
+     probe: Option<(usize, Component)>,
+     probed: Option<Vec<u32>>,
++    /// A residual to write in place of the computed one after this layer, in the next step only (Plato's Key swap).
++    patch: Option<(usize, Vec<u32>)>,
+ }
+ 
+ impl Session {
+@@ -616,9 +618,16 @@ impl Session {
+             position: 0,
+             probe: None,
+             probed: None,
++            patch: None,
+         }
+     }
+ 
++    /// Replace the residual after `layer` with `row` (binary32 bit patterns) in the next step only. The swap of
++    /// Plato's Key: the layers after it read the replacement, every earlier layer is computed as usual.
++    pub fn patch(&mut self, layer: usize, row: Vec<u32>) {
++        self.patch = Some((layer, row));
++    }
++
+     /// Read `component` of `layer` in the next step (EN-97). Why on the
+     /// session: a probe is the run itself, recomputed to that point, so what
+     /// it reads is the value that produced the answer, not a copy kept aside.
+@@ -657,6 +666,7 @@ impl Session {
+         Some(Self {
+             probe: None,
+             probed: None,
++            patch: None,
+             keys: cut(&self.keys),
+             values: cut(&self.values),
+             position: length,
+@@ -1553,6 +1563,11 @@ fn layer_through(
+     if session.probe == Some((l, Component::Residual)) {
+         session.probed = Some(x.clone());
+     }
++    if matches!(&session.patch, Some((pl, row)) if *pl == l && row.len() == x.len()) {
++        if let Some((_, row)) = session.patch.take() {
++            x = row;
++        }
++    }
+     Ok(x)
+ }
+ 

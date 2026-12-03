@@ -4,3 +4,6 @@ atlas-lens/.prism/
 atlas-lens/node_modules/
 atlas-lens/.lexlean/
 .scratch/
+phase0-stitch/.lexlean/
+phase0-stitch/.lake/
+phase0-stitch/target/

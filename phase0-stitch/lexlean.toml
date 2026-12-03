@@ -1,0 +1,91 @@
+spec = "lexlean/project/2"
+name = "mnist-stitch"
+language = "1.2"
+module_prefix = "Mnist"
+source_roots = ["src/Mnist"]
+entrypoints = ["src/Mnist/Stitch.lex.tex"]
+build_root = ".lexlean"
+lockfile = "lexlean.lock"
+lean_workspace = "."
+lean_toolchain = "leanprover/lean4:v4.32.2"
+
+[[lexicon_source]]
+package = "lexlean.std.nat"
+kind = "builtin"
+
+[[artifact_source]]
+kappa = "blake3:05700b3444b7511b43d972180a38cc35d18accd0002fe12ce8f2b8cd1edeac4c"
+path = "artifacts/conv1-bias.bin"
+
+[[artifact_source]]
+kappa = "blake3:4bee05eb0661542fb1ad5eff714497f4bb369989124b12a603bd7b10701f6ee1"
+path = "artifacts/conv1-multipliers.bin"
+
+[[artifact_source]]
+kappa = "blake3:58e77ee10c904deb0e92632dea9b2502318c0ed28203888d2ded1a17a02fd9b9"
+path = "artifacts/b-conv2-multipliers.bin"
+
+[[artifact_source]]
+kappa = "blake3:608892f3b763a168c439fac0c00a709f5a86432bc1045a99f8b39489a957e128"
+path = "artifacts/fc-weights.bin"
+
+[[artifact_source]]
+kappa = "blake3:63f098a168d8778c90e9d8a477500cab875b8c47221859b4d3fb55f0e4d31c0b"
+path = "artifacts/conv1-weights.bin"
+
+[[artifact_source]]
+kappa = "blake3:70cd65a4bd532db3868207bc0f33be867d82e0ffa09308f729058998f5de4f00"
+path = "artifacts/conv2-weights.bin"
+
+[[artifact_source]]
+kappa = "blake3:777eca9dcc578a37c159b8741575665628cae9616a99967fa7cc4940fc406e66"
+path = "artifacts/conv2-multipliers.bin"
+
+[[artifact_source]]
+kappa = "blake3:812ba5b054db011846a2527a3f785f948b6ebe5c28dee04bde7a910ece0e196e"
+path = "artifacts/conv2-bias.bin"
+
+[[artifact_source]]
+kappa = "blake3:82e733df7c23d790c4d5fd1396ab5d83e4297792e56a8da91a2421a27ada8b7f"
+path = "artifacts/b-conv1-weights.bin"
+
+[[artifact_source]]
+kappa = "blake3:acceccdb9f4f973db4281f4dbb62d3dccb422d07984cf88caab1ba7556e2e87c"
+path = "artifacts/fc-bias.bin"
+
+[[artifact_source]]
+kappa = "blake3:b659b5525f0c9afa6ac30f3a0ccbae598978e69c7826d14b848ede804441d9fb"
+path = "artifacts/output-quantization.bin"
+
+[[artifact_source]]
+kappa = "blake3:c927641038fb24eabe5dac3331f63ad0b4d085bd4812d687b0e25139500fa51f"
+path = "artifacts/b-conv1-multipliers.bin"
+
+[[artifact_source]]
+kappa = "blake3:dd75a2349108658ee70e2543f03c86fbaad8fdad9e146533d6ab93d280c3adc3"
+path = "artifacts/b-conv2-bias.bin"
+
+[[artifact_source]]
+kappa = "blake3:e96d8c64f663f76c45979e198792cfbb8db8d8f2cb399ed79fbe0a42468f1091"
+path = "artifacts/b-conv1-bias.bin"
+
+[[artifact_source]]
+kappa = "blake3:f3aefd0b3d9e71e5856b705888cbdec242a078036cc26b6be6d4ccf83346b32d"
+path = "artifacts/b-conv2-weights.bin"
+
+[[artifact_source]]
+kappa = "blake3:f6681238778ee7eccb43aef98966ed44fe72ee7b01ad1fa554ccc164c07c2d5e"
+path = "artifacts/fc-multipliers.bin"
+
+[limits]
+max_file_bytes = 33554432
+max_total_source_bytes = 67108864
+max_primitive_atoms = 2000000
+max_token_lattice_edges = 4000000
+max_parse_states = 4000000
+max_ir_nodes = 2000000
+max_scope_depth = 1024
+max_import_depth = 128
+max_diagnostics = 256
+max_child_output_bytes = 16777216
+child_timeout_ms = 900000
