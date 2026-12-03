@@ -1,0 +1,2 @@
+# Sealed files are checked by BLAKE3 over their exact bytes: never convert line endings.
+* -text
