@@ -94,6 +94,20 @@ Source: https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key. It is a bl
 - Maps become integer artifacts named by κ (rotation in fixed point, keys in int16). The integer map operator is proved once in LexLean, including that its accumulator cannot overflow and that composing two maps equals one map up to a stated rounding bound. A sealed random sample of applications is checked by the kernel; integer transfer must be at least 98% of float transfer.
 - The Atlas/E8 orientation test is repeated at LLM scale; a refutation is the expected and acceptable outcome.
 
+**Phase 2b. Exact integer keys and swaps (added 2026-12-03).**
+
+- **Why.** A receipt that names a key by its κ can only be re-checked if every machine computes exactly the same bits for that key. Float matrix products do not: hologram's own docs record three different results for one f32 product on three targets. Integer arithmetic with exact accumulation does.
+  - Integers do not make the model more precise. They make it exact and repeatable, which is what verification needs.
+  - This follows uor-matmul (decode, accumulate exactly in a widened accumulator, round once) and prism-hologram-ai's integer engine. The latter holds the residual stream as binary32 bit patterns touched only by integer code, rounds each stage once, half to even, and matches the float reference's greedy tokens with every logit within 2^-7.
+- **Same model, not a quantised one.** The bf16 weights are decoded exactly as integers times powers of two, and nothing is requantised. The integer engine therefore computes the same model as phase 1, with its rounding fixed instead of left to the hardware. A q4 export would be a different model, with its own κ, and is not used here.
+- **Engine.** Extend prism-hologram-ai's `cpu-decode` crate, which is integer from token ids to logits and already reads Qwen-shaped and Llama-shaped models, so that it reads bf16 safetensors and returns the hidden state at a chosen block and token. It must also accept a replacement state at that point. Its products and accumulators follow uor-matmul's rule that overflow is unreachable by the accumulator's width. Seal the engine's commit and κ before the run.
+- **Scope.** Not the whole of phase 1, which needs about 100,000 forward passes and stays in float as the paper did. The integer engine runs a sealed sample: the keys of 200 test swaps per direction, the five conditions on those swaps, and every receipt of phase 3.
+- **Gates, sealed with their own LexLean rules:**
+  - **Determinism:** each sampled key has the same κ on native x86-64 and on wasm32, and on the GPU if one is available.
+  - **Faithfulness:** the integer engine's swap outcome (hit or miss) equals the float pipeline's in at least 98% of sampled swaps per direction, and its greedy tokens equal the float model's on the unswapped prompts in at least 99%.
+  - **Same verdicts:** the integer counts on the sample give the same direction verdicts as the float counts on the same sample.
+- **Consequence for phase 3:** receipts name integer keys, and `platokey verify` recomputes them bit for bit, so every number in a receipt can be checked by recomputation rather than taken on trust.
+
 **Phase 3. The developer tool and the final verdict.**
 
 - Dark memories (only if phase 1 passes): recovery at least 10%, controls at most 2%.
