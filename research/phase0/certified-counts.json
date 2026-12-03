@@ -1,0 +1,42 @@
+{
+ "phase0": {
+  "rotation": {
+   "correct": 9578,
+   "agree_with_reference": 10000,
+   "errors": 0,
+   "kappa": "blake3:4d9b2a718ee935dd15ac8737f0e88ad0db9398990b4e82e08af287fe301ad1e8"
+  },
+  "random_rotation": {
+   "correct": 333,
+   "agree_with_reference": 10000,
+   "errors": 0,
+   "kappa": "blake3:77651817a1727d55f72d48b7e9a47294129e9f7ac7b2540798a97702de46c4e7"
+  },
+  "shuffled_fit": {
+   "correct": 958,
+   "agree_with_reference": 10000,
+   "errors": 0,
+   "kappa": "blake3:f9bd83df718d5720796c5afbc95a6c40a73ad6722b6f696ba9651a6dac73ac61"
+  }
+ },
+ "phase0i": {
+  "rotation": {
+   "correct": 9575,
+   "agree_with_reference": 10000,
+   "errors": 0,
+   "kappa": "blake3:74ac4d7f058d624db246c7afe341b7e4006ec237f4a0df6db16b4d482eb909f0"
+  },
+  "random_rotation": {
+   "correct": 1279,
+   "agree_with_reference": 10000,
+   "errors": 0,
+   "kappa": "blake3:ebda703e3294e6e38a765ea9b2284887719033bb52b6cc165114b96f414252c1"
+  },
+  "shuffled_fit": {
+   "correct": 1577,
+   "agree_with_reference": 10000,
+   "errors": 0,
+   "kappa": "blake3:12c39f5e31f36d8cb20ddc39b0d1e7c78b8c1893de6590179eeae7e14b8f5f7c"
+  }
+ }
+}

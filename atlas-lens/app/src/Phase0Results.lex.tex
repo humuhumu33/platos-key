@@ -1,0 +1,32 @@
+\begin{lexlean}{Phase0Results}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\importmodule{Phase2Rules}
+\importmodule{Phase0Rules}
+\title{Boolean}
+\begin{semanticmodule}
+theorem{
+  name: phase0_float_fitted_map_stitched_and_certified_is_supported,
+  parameters: [],
+  statement: ((Phase0Rules::phase0Verdict 10000 10000 9578 9892 333 958 1) = (Phase2Rules::supported)),
+  proof: decide{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: phase0i_integer_fitted_map_stitched_and_certified_is_supported,
+  parameters: [],
+  statement: ((Phase0Rules::phase0Verdict 10000 10000 9575 9892 1279 1577 1) = (Phase2Rules::supported)),
+  proof: decide{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: one_disagreement_with_the_reference_would_refute_phase0i,
+  parameters: [],
+  statement: ((Phase0Rules::phase0Verdict 10000 9999 9575 9892 1279 1577 1) = (Phase2Rules::refuted)),
+  proof: decide{},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

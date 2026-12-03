@@ -27,6 +27,33 @@ Their numbers survive only as text in the session transcript. None of them is ne
 
 Phase 1 had not produced any result before the loss: the one run died at 3,500 of 21,232 facts when the disk filled.
 
+## Phase 0 result: Plato's Key certified end to end on UOR MNIST (2026-12-03)
+
+Verdicts are computed by Lean's kernel in `atlas-lens/app/src/Phase0Results.lex.tex` (11 of 11 theorems).
+
+| | Float-fitted map (phase 0) | Integer-fitted map (phase 0i) | Sealed bar |
+| --- | --- | --- | --- |
+| Certified package equals the integer reference | 10,000 of 10,000 | 10,000 of 10,000 | all |
+| B's front stitched into A's back by one rotation and scale | 9,578 | 9,575 | at least 95% of A's 9,892 (9,398) |
+| Random-rotation control | 333 | 1,279 | at most 2,000 |
+| Shuffled-fit control | 958 | 1,577 | at most 2,000 |
+| Offline replay of the bundle | passes | passes | passes |
+| Verdict | supported | supported | |
+
+**What is proved and what is measured.**
+
+- The stitched classifier `Mnist.Stitch.classify` (B's front, the map as runtime bytes, A's back) is verified by Lean: 8 modules, attestation `blake3:8a582383…`. It is compiled by `lexlean production build` into a certified bundle, `blake3:785a0407…`.
+- The replay with `production verify-artifact` checks the bundle's bindings offline. It does not re-run Lean's elaboration or kernel check.
+- The accuracy counts are measured by running that certified package on the 10,000 test images: about 45 ms per image.
+
+**Floating point:**
+
+- Phase 0i uses none from the models' integer codes to the verdict.
+- Model B's training used floating point, before the 2026-12-03 integer-only ruling.
+- Phase 0's map fit used floating-point SVD. Phase 0i refits it in integers and loses 3 images of 10,000.
+
+At this scale, the transfer itself, not only the verdict, is a certified computation.
+
 ## Layout
 
 - `research/`: designs, the fact set and (ignored by git) model keys and maps.
