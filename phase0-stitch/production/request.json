@@ -1,10 +1,23 @@
 {
   "expect": {
-    "lock_kappa": "blake3:3f2b724088b305105db202c05c05701d73c690341c8351ed7014bca45bb62f4d",
-    "semantic_id": "blake3:22feed4298b8ae63719a466599e95b2033a2beac56cffd0b1b8ed35d7a0302da",
-    "source_id": "blake3:c66d58347ed2c689a58c7f2b9a42c645723abddd635b5957db910d53db71e378"
+    "lock_kappa": "blake3:ba7135772605f658fdf43d22f313abcbe42afe73ef14f4c9144e8e4f06131bbd",
+    "semantic_id": "blake3:52279ef8126f3b9544fff8a3cd161204ba5389a5d1bd31807ddfdfdf52ca9b45",
+    "source_id": "blake3:4cea6865fb2ad901078caad8e32bce2c633ac556c247e77858caf8d1c42c7661"
   },
   "roots": [
+    {
+      "package": {
+        "name": "mnist_commons",
+        "version": "0.1.0"
+      },
+      "root": "Mnist.Commons.classify",
+      "targets": [
+        {
+          "digest": "blake3:5612cb444962378932ef301a5bd8a3c00da8df08d5ed28f95b8a7bbc9090afa0",
+          "id": "rust-std"
+        }
+      ]
+    },
     {
       "package": {
         "name": "mnist_stitch",

@@ -1,0 +1,234 @@
+\begin{lexlean}{Commons}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\importmodule{Core}
+\importmodule{Params}
+\importmodule{Network}
+\importmodule{NetworkB}
+\importmodule{Stitch}
+\title{Natural number}
+\begin{semanticmodule}
+
+definition{
+  name: indices10,
+  parameters: [],
+  result: (List Nat),
+  body: (cons 0 (cons 1 (cons 2 (cons 3 (cons 4 (cons 5 (cons 6 (cons 7 (cons 8 (cons 9 (nil Nat))))))))))),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: imageRow,
+  parameters: [b : Bytes, r : Nat],
+  result: (List Int),
+  body: (Core::reverse (prim list_fold (fun [b, r] (acc : (List Int)) (c : Nat) => (cons (Stitch::byteAt b ((137220 + (prim multiply r 28 : Nat)) + c)) acc)) (nil Int) (Stitch::indices28) : (List Int))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: imageRows,
+  parameters: [b : Bytes],
+  result: (List (List Int)),
+  body: (Core::reverseRows (prim list_fold (fun [b] (acc : (List (List Int))) (r : Nat) => (cons (imageRow b r) acc)) (nil (List Int)) (Stitch::indices28) : (List (List Int)))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: concept,
+  parameters: [b : Bytes, c : Nat],
+  result: (List Int),
+  body: (Core::reverse (prim list_fold (fun [b, c] (acc : (List Int)) (k : Nat) => (cons (Stitch::i16 b (132100 + (prim multiply 2 ((prim multiply 256 c : Nat) + k) : Nat))) acc)) (nil Int) (Stitch::indices256) : (List Int))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: conceptsNative,
+  parameters: [b : Bytes],
+  result: (List (List Int)),
+  body: (Core::reverseRows (prim list_fold (fun [b] (acc : (List (List Int))) (c : Nat) => (cons (concept b c) acc)) (nil (List Int)) (indices10) : (List (List Int)))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: carried,
+  parameters: [b : Bytes, ps : (List (List Int))],
+  result: (List (List Int)),
+  body: (Core::reverseRows (prim list_fold (fun [b] (acc : (List (List Int))) (p : (List Int)) => (cons (Stitch::mapped b p) acc)) (nil (List Int)) ps : (List (List Int)))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: diff,
+  parameters: [f : (List Int), p : (List Int)],
+  result: (List Int),
+  body: (Core::reverse (prim list_fold (fun [f, p] (acc : (List Int)) (k : Nat) => (cons (prim subtract (Params::at f k) (Params::at p k) : Int) acc)) (nil Int) (Stitch::indices256) : (List Int))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: distances,
+  parameters: [f : (List Int), ps : (List (List Int))],
+  result: (List Int),
+  body: (Core::reverse (prim list_fold (fun [f] (acc : (List Int)) (p : (List Int)) => (let e : (List Int) := (diff f p); (cons (Core::dot e e) acc))) (nil Int) ps : (List Int))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: argminFirst,
+  parameters: [xs : (List Int)],
+  result: Nat,
+  body: (second (first (prim list_fold (fun (s : ((Int * Nat) * Nat)) (x : Int) => (let best : Int := (first (first s)); (let bi : Nat := (second (first s)); (let i : Nat := (second s); (let better : Bool := (prim less_than x best : Bool); (((if better then x else best), (if better then i else bi)), (i + 1))))))) (((4611686018427387904 : Int), 0), 0) xs : ((Int * Nat) * Nat)))),
+  axioms: [],
+  executable: true
+}
+
+definition{
+  name: borrowsB,
+  parameters: [b : Bytes],
+  result: Nat,
+  body: (argminFirst (distances (Network::features (imageRows b)) (carried b (conceptsNative b)))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: borrowsA,
+  parameters: [b : Bytes],
+  result: Nat,
+  body: (argminFirst (distances (Stitch::mapped b (NetworkB::features (imageRows b))) (conceptsNative b))),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: commonsDigit,
+  parameters: [b : Bytes],
+  result: Nat,
+  body: (if (Stitch::eqI (Stitch::byteAt b 138004) (0 : Int)) then (borrowsB b) else (borrowsA b)),
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true
+}
+
+definition{
+  name: IsInput,
+  parameters: [b : Bytes],
+  result: Prop,
+  body: ((prim length b : Nat) = 138005),
+  axioms: []
+}
+
+definition{
+  name: isInputCheck,
+  parameters: [b : Bytes],
+  result: Bool,
+  body: ((prim length b : Nat) =? 138005),
+  axioms: [],
+  executable: true
+}
+
+theorem{
+  name: is_input_check_sound,
+  parameters: [b : Bytes],
+  statement: (((isInputCheck b) = true) -> (IsInput b)),
+  proof: linear_arithmetic{definitions: [IsInput, isInputCheck]},
+  axioms: [propext]
+}
+
+definition{
+  name: IsDigit,
+  parameters: [b : Bytes, y : Nat],
+  result: Prop,
+  body: (y <= 9),
+  axioms: []
+}
+
+definition{
+  name: isDigitCheck,
+  parameters: [b : Bytes, y : Nat],
+  result: Bool,
+  body: (y <=? 9),
+  axioms: [],
+  executable: true
+}
+
+theorem{
+  name: is_digit_check_sound,
+  parameters: [b : Bytes, y : Nat],
+  statement: (((isDigitCheck b y) = true) -> (IsDigit b y)),
+  proof: linear_arithmetic{definitions: [IsDigit, isDigitCheck]},
+  axioms: [propext]
+}
+
+contract{
+  name: CommonsClassifier,
+  axioms: [propext],
+  input: {name: b, type: Bytes},
+  output: {name: y, type: Nat},
+  postcondition: IsDigit,
+  precondition: IsInput,
+  validators: [
+    {predicate: postcondition, sound: is_digit_check_sound, validator: isDigitCheck},
+    {predicate: precondition, sound: is_input_check_sound, validator: isInputCheck}
+  ]
+}
+
+realization{
+  name: CommonsNet,
+  axioms: [Classical.choice, Quot.sound, propext],
+  descriptor: deterministic{
+    body: (prim subtract 9 (prim subtract 9 (commonsDigit b) : Nat) : Nat)
+  },
+  executable: true,
+  input: {name: b, type: Bytes},
+  output: Nat
+}
+
+theorem{
+  name: commons_net_digit,
+  parameters: [b : Bytes],
+  statement: ((IsInput b) -> (IsDigit b (CommonsNet b))),
+  proof: linear_arithmetic{definitions: [CommonsNet, IsDigit]},
+  axioms: [Classical.choice, Quot.sound, propext]
+}
+
+evidence{
+  name: CommonsEvidence,
+  axioms: [Classical.choice, Quot.sound, propext],
+  claims: [satisfies_contract{theorem: commons_net_digit}],
+  contract: {member: CommonsClassifier},
+  realization: {member: CommonsNet}
+}
+
+model{
+  name: CommonsModel,
+  axioms: [Classical.choice, Quot.sound, propext],
+  contract: {member: CommonsClassifier},
+  evidence: [{member: CommonsEvidence}],
+  realization: {member: CommonsNet}
+}
+
+definition{
+  name: classify,
+  parameters: [b : Bytes],
+  result: (Result Nat ContractViolation),
+  body: checked_apply{
+    arguments: [b],
+    checks: [precondition],
+    model: CommonsModel,
+    type_arguments: []
+  },
+  axioms: [Classical.choice, Quot.sound, propext],
+  executable: true,
+  production: {effects: [allocation, overflow], targets: [rust-std]}
+}
+
+\end{semanticmodule}
+\end{lexlean}
