@@ -95,29 +95,48 @@ def keys_worker(args):
 
 
 def keys(exe, md, name, facts_path, out, workers):
-    facts = load_facts(facts_path); os.makedirs(out, exist_ok=True)
+    """Resumable (amendment 2): results go to on-disk arrays as each batch of 200 facts finishes, so a crashed engine
+    loses at most its batch; a rerun does only the facts not yet done. The computation per fact is unchanged."""
+    from numpy.lib.format import open_memmap
+    facts = load_facts(facts_path); os.makedirs(out, exist_ok=True); n = len(facts)
     e = Engine(exe, md); L, H = e.info['layers'], e.info['hidden']; e.close()
     cands = blocks(L); t0 = time.monotonic_ns()
-    K = {b: np.zeros((len(facts), H), '<u4') for b in cands}; rec = np.zeros(len(facts), bool); refused = {}
-    jobs = [(exe, md, facts, list(range(w, len(facts), workers)), cands) for w in range(workers)]
+    mm = lambda path, dt, shape: open_memmap(path, mode='r+' if os.path.exists(path) else 'w+', dtype=dt, shape=shape)
+    K = {b: mm(f'{out}/{name}-B{b}.partial.npy', '<u4', (n, H)) for b in cands}
+    done = mm(f'{out}/{name}-done.partial.npy', 'u1', (n,))           # 0 to do, 1 not recalled, 2 recalled, 3 refused
+    why_path = f'{out}/{name}-refused.partial.json'
+    refused = {int(k): v for k, v in json.load(open(why_path)).items()} if os.path.exists(why_path) else {}
+    todo = [i for i in range(n) if done[i] == 0]
+    batches = [todo[i:i + 200] for i in range(0, len(todo), 200)]
+    print(f'{name}: {n - len(todo)} of {n} facts already done; {len(todo)} to do', flush=True)
+    jobs = [(exe, md, facts, bt, cands) for bt in batches]
     with mp.Pool(workers) as pool:
-        for res in pool.imap_unordered(keys_worker, jobs):
-            for i, r, k, why in res:
-                rec[i] = r
+        for k, res in enumerate(pool.imap_unordered(keys_worker, jobs)):
+            for i, r, kk, why in res:
                 if why is not None:
-                    refused[i] = why
+                    refused[i] = why; done[i] = 3
                     continue
                 for b in cands:
-                    K[b][i] = k[b]
+                    K[b][i] = kk[b]
+                done[i] = 2 if r else 1
+            for b in cands:
+                K[b].flush()
+            done.flush(); json.dump({str(i): v for i, v in refused.items()}, open(why_path, 'w'))
+            print(f'{name}: {int((done != 0).sum())} of {n} done', flush=True)
+    rec = done == 2
     for b in cands:
-        np.save(f'{out}/{name}-B{b}.npy', K[b])
+        np.save(f'{out}/{name}-B{b}.npy', np.asarray(K[b]))
     np.save(f'{out}/{name}-recall.npy', rec)
     json.dump(sorted(refused), open(f'{out}/{name}-refused.json', 'w'))
-    info = {'name': name, 'layers': L, 'hidden': H, 'blocks': cands, 'facts': len(facts), 'recalled': int(rec.sum()),
+    final = {b: np.load(f'{out}/{name}-B{b}.npy') for b in cands}
+    info = {'name': name, 'layers': L, 'hidden': H, 'blocks': cands, 'facts': n, 'recalled': int(rec.sum()),
             'refused': len(refused), 'refused_reasons': dict(collections.Counter(refused.values())),
-            'seconds': (time.monotonic_ns() - t0) // 10 ** 9,
-            'kappa': {str(b): 'blake3:' + blake3(K[b].tobytes()).hexdigest() for b in cands}}
+            'seconds_last_run': (time.monotonic_ns() - t0) // 10 ** 9,
+            'kappa': {str(b): 'blake3:' + blake3(final[b].tobytes()).hexdigest() for b in cands}}
     json.dump(info, open(f'{out}/{name}-info.json', 'w'), indent=1); print(info, flush=True)
+    del K, done
+    for f in [f'{out}/{name}-B{b}.partial.npy' for b in cands] + [f'{out}/{name}-done.partial.npy', why_path]:
+        os.remove(f)
 
 
 # ---------------- swaps ----------------

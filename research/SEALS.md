@@ -54,3 +54,9 @@ Each seal lists files by BLAKE3 before the run it governs. The commit that adds 
 - `research/phase0i/map-rotation.bin` blake3:c96680ce62e3456de1309e3d9a02503f9f7032f599d0e83669e0d0feaf314177
 - `research/phase0i/map-random_rotation.bin` blake3:7e1365a0240495bd280475135f7b3a58c24d2cfbe596ecfe27bd7946cf44776f
 - `research/phase0i/map-shuffled_fit.bin` blake3:d570412da225b7bf89d3414e95766035235c953cf13ae3c7b8a590d75eea95b2
+
+## Phase 1, integer only, amendment 2 (sealed 2026-12-04 18:58 UTC, before Qwen's keys are extracted again; no count read)
+
+- `research/PLATO-P1I-AMENDMENT-2.md` blake3:c0e1a43563ec0c586628c69a941e6e0cfd3aa19cea3592d4f8768cd49e32fea0
+- `lab/platokey/phase1i.py` blake3:0c9c47ec1cc89f9f3949c2fb0d835c33b3b839514038fce97965752978fcf42c
+- `lab/platokey/run-phase1i-resume.sh` blake3:a9854bc99501225ed6f29c9650bbfaf75e24c3b37c5d1c7675a8bac0c0d5cb8a
