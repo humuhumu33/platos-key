@@ -1,0 +1,32 @@
+{
+ "borrowsB-rotation": {
+  "agree": 10000,
+  "correct": 9392,
+  "errors": 0
+ },
+ "borrowsB-random_rotation": {
+  "agree": 10000,
+  "correct": 1017,
+  "errors": 0
+ },
+ "borrowsB-shuffled_fit": {
+  "agree": 10000,
+  "correct": 1299,
+  "errors": 0
+ },
+ "borrowsA-rotation": {
+  "agree": 10000,
+  "correct": 9153,
+  "errors": 0
+ },
+ "borrowsA-random_rotation": {
+  "agree": 10000,
+  "correct": 948,
+  "errors": 0
+ },
+ "borrowsA-shuffled_fit": {
+  "agree": 10000,
+  "correct": 1430,
+  "errors": 0
+ }
+}
