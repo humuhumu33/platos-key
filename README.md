@@ -54,6 +54,29 @@ Verdicts are computed by Lean's kernel in `atlas-lens/app/src/Phase0Results.lex.
 
 At this scale, the transfer itself, not only the verdict, is a certified computation.
 
+## Phase T result: Trask's practical claims, tested at MNIST scale (2026-12-04)
+
+The post tested is Andrew Trask's (x.com/iamtrask/status/2126324682563416514), on Plato's Key. Lean's kernel computed the verdict in `atlas-lens/app/src/TraskResults.lex.tex`, 16 of 16 theorems. The run is integer only, with no floating point from the models' codes to the verdict. Design: `research/PHASE-T-DESIGN.md`.
+
+| Claim | Result | Sealed bar |
+| --- | --- | --- |
+| A concept commons: model A classifies by B's concepts, moved into A's space, without retraining | 9,392 of 10,000; with its own concepts A gets 9,565 (98.2% of that) | at least 90% of self |
+| The other way: B classifies by A's concepts | 9,153; B's own concepts give 8,925, so 102.6% | at least 90% of self |
+| Controls (random rotation, shuffled fit), both directions | 948 to 1,430 | at most 2,000 |
+| Deduplication: each of B's 10 concepts lands nearest A's concept for the same digit | 10 of 10; the matched pair is 2.3% to 6.1% of the distance to the nearest wrong one | 10 of 10 |
+| Attribution: receipts that name model, map, concepts and image by BLAKE3 recompute from the bytes alone | 10,000 of 10,000; a one-byte change to the map is caught on all 10,000 | all |
+| Same lattice cell, judged as 8-value blocks rounded to sixteenths (reported, not judged) | 73 of 320 blocks | |
+| Verdict | supported | |
+
+Concepts are each model's integer mean code per digit (10 vectors). They are stored as int16 and named by BLAKE3:
+
+- A: `278365a7…`
+- B: `488910c8…`
+
+Model B classifies better with A's concepts than with its own. Borrowing knowledge from a stronger model is the practical point of the post.
+
+**Not tested:** "peak concept", and the cost and safety forecasts. These are counts from the integer reference; the certified nearest-concept root is not yet built.
+
 ## Layout
 
 - `research/`: designs, the fact set and (ignored by git) model keys and maps.

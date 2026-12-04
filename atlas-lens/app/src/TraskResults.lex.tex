@@ -1,0 +1,32 @@
+\begin{lexlean}{TraskResults}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\importmodule{Phase2Rules}
+\importmodule{TraskRules}
+\title{Boolean}
+\begin{semanticmodule}
+theorem{
+  name: model_a_uses_model_bs_concepts_without_retraining,
+  parameters: [],
+  statement: ((TraskRules::commonsHolds 9392 9565 1017 1299 10000) = true),
+  proof: decide{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: model_b_uses_model_as_concepts_without_retraining,
+  parameters: [],
+  statement: ((TraskRules::commonsHolds 9153 8925 948 1430 10000) = true),
+  proof: decide{},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: the_practical_claims_of_the_post_are_supported_at_mnist_scale,
+  parameters: [],
+  statement: ((TraskRules::traskVerdict true true 10 10000 10000 10000) = (Phase2Rules::supported)),
+  proof: decide{},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

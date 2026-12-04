@@ -1,0 +1,37 @@
+{
+ "design": "research/PHASE-T-DESIGN.md",
+ "n": 10000,
+ "kappa": {
+  "concepts_A": "blake3:278365a7db781ddba2f1e0b154c75779bba4b9fb6fef5993cf3c3066003733d1",
+  "concepts_B": "blake3:488910c82ebd7922a5a64a0fbff2de731879926af6bccbe3bf9ce29f53c20963",
+  "map_rotation": "blake3:c96680ce62e3456de1309e3d9a02503f9f7032f599d0e83669e0d0feaf314177",
+  "map_random_rotation": "blake3:7e1365a0240495bd280475135f7b3a58c24d2cfbe596ecfe27bd7946cf44776f",
+  "map_shuffled_fit": "blake3:d570412da225b7bf89d3414e95766035235c953cf13ae3c7b8a590d75eea95b2"
+ },
+ "self_A": 9565,
+ "self_B": 8925,
+ "head_A": 9892,
+ "commons_A_rotation": 9392,
+ "commons_B_rotation": 9153,
+ "commons_A_random_rotation": 1017,
+ "commons_B_random_rotation": 948,
+ "commons_A_shuffled_fit": 1299,
+ "commons_B_shuffled_fit": 1430,
+ "dedup": 10,
+ "dedup_ratio_permille": [
+  29,
+  37,
+  61,
+  39,
+  39,
+  38,
+  23,
+  37,
+  50,
+  56
+ ],
+ "cell_agreement_blocks": 73,
+ "cell_blocks": 320,
+ "receipts_verified": 10000,
+ "receipts_tamper_caught": 10000
+}
