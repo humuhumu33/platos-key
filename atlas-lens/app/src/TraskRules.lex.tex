@@ -1,0 +1,51 @@
+\begin{lexlean}{TraskRules}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\importmodule{Phase2Rules}
+\title{Boolean}
+\begin{semanticmodule}
+definition{
+  name: commonsHolds,
+  parameters: [commons : Nat, self : Nat, rnd : Nat, shf : Nat, n : Nat],
+  result: Bool,
+  body: ((((1 <=? self) && ((prim multiply 9 self : Nat) <=? (prim multiply 10 commons : Nat))) && ((prim multiply 5 rnd : Nat) <=? n)) && ((prim multiply 5 shf : Nat) <=? n))
+}
+
+definition{
+  name: breaksCommons,
+  parameters: [commons : Nat, self : Nat, rnd : Nat, shf : Nat, n : Nat],
+  result: Bool,
+  body: ((commonsHolds commons self rnd shf n) && ((prim multiply 10 commons : Nat) <? (prim multiply 9 self : Nat)))
+}
+
+theorem{
+  name: a_commons_that_holds_keeps_ninety_percent_of_self,
+  parameters: [commons : Nat, self : Nat, rnd : Nat, shf : Nat, n : Nat],
+  statement: ((breaksCommons commons self rnd shf n) = false),
+  proof: linear_arithmetic{definitions: [breaksCommons, commonsHolds]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: traskVerdict,
+  parameters: [commonsA : Bool, commonsB : Bool, dedup : Nat, receipts : Nat, n : Nat, tamperCaught : Nat],
+  result: Nat,
+  body: (if ((((commonsA && commonsB) && (dedup =? 10)) && ((1 <=? n) && (receipts =? n))) && (tamperCaught =? n)) then (Phase2Rules::supported) else (Phase2Rules::refuted))
+}
+
+definition{
+  name: breaksVerdict,
+  parameters: [commonsA : Bool, commonsB : Bool, dedup : Nat, receipts : Nat, n : Nat, tamperCaught : Nat],
+  result: Bool,
+  body: (((traskVerdict commonsA commonsB dedup receipts n tamperCaught) =? (Phase2Rules::supported)) && ((not (dedup =? 10)) || (not (receipts =? n))))
+}
+
+theorem{
+  name: support_needs_all_ten_concepts_deduplicated_and_every_receipt,
+  parameters: [commonsA : Bool, commonsB : Bool, dedup : Nat, receipts : Nat, n : Nat, tamperCaught : Nat],
+  statement: ((breaksVerdict commonsA commonsB dedup receipts n tamperCaught) = false),
+  proof: linear_arithmetic{definitions: [Phase2Rules::refuted, Phase2Rules::supported, breaksVerdict, traskVerdict]},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

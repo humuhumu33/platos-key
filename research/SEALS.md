@@ -45,3 +45,12 @@ Each seal lists files by BLAKE3 before the run it governs. The commit that adds 
 
 - `research/PLATO-P1I-AMENDMENT-1.md` blake3:3beca1d4fa3d6d27f2bd0c5181eed6f887d6356f3b2a81faca86263d2de87e7a
 - `lab/platokey/phase1i.py` blake3:04820466c18d60350cf15576e5546e1bb9bb56197ab4bd24d8960ec720cd18d3
+
+## Phase T (sealed 2026-12-04 11:49 UTC, before any concept is computed; kernel 13 of 13, planted 80% bar rejected)
+
+- `research/PHASE-T-DESIGN.md` blake3:e711723967a14500d594e210ec988a707d75ed5e7f296c489a2a96e3500df6f0
+- `atlas-lens/app/src/TraskRules.lex.tex` blake3:728e4bc3b4ad8ef8a66967ceee95576db724631dd31acafd8d0f8be9e39d1fec
+- `lab/phaset/commons.py` blake3:c4f3343cc746fccb9fed1e1bc8447ad847b6f6d1467016b2a441e879867b96ef
+- `research/phase0i/map-rotation.bin` blake3:c96680ce62e3456de1309e3d9a02503f9f7032f599d0e83669e0d0feaf314177
+- `research/phase0i/map-random_rotation.bin` blake3:7e1365a0240495bd280475135f7b3a58c24d2cfbe596ecfe27bd7946cf44776f
+- `research/phase0i/map-shuffled_fit.bin` blake3:d570412da225b7bf89d3414e95766035235c953cf13ae3c7b8a590d75eea95b2
